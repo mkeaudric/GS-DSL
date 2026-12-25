@@ -1,0 +1,22 @@
+{
+  "15": {
+    "bounded_or_domain": 110,
+    "native": 1251,
+    "native_gain": 381,
+    "native_hits": 1221,
+    "native_loss": 11,
+    "python": 1604,
+    "python_hits": 1535,
+    "unsupported": 243
+  },
+  "25": {
+    "bounded_or_domain": 98,
+    "native": 1323,
+    "native_gain": 328,
+    "native_hits": 1310,
+    "native_loss": 0,
+    "python": 1676,
+    "python_hits": 1645,
+    "unsupported": 255
+  }
+}
