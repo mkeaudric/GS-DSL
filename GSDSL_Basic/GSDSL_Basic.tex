@@ -1,0 +1,843 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,headheight=14pt,headsep=17pt,footskip=28pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,verbatim,needspace}
+\usepackage{tikz}
+\usepackage{listings}
+\lstdefinestyle{discovery}{basicstyle=\small\ttfamily,breaklines=true,breakatwhitespace=false,columns=fullflexible,keepspaces=true,showstringspaces=false,frame=lines,framerule=.35pt,aboveskip=8pt,belowskip=8pt,captionpos=t,postbreak=\mbox{\ensuremath{\hookrightarrow}\space}}
+\usetikzlibrary{arrows.meta,automata,positioning,calc}
+\usepackage{microtype,caption,fancyhdr,placeins}
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=6pt}
+\captionsetup[table]{position=top}
+\captionsetup[figure]{position=bottom}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape GS-DSL Basic}
+\fancyhead[R]{\small M. Audric}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\tikzset{
+ gs/.style={>=Stealth,line width=.55pt,font=\small,every loop/.style={looseness=7,min distance=7mm},shorten >=.7pt},
+ st/.style={circle,draw,inner sep=1pt,minimum size=7.7mm},
+ occ/.style={circle,draw,inner sep=.5pt,minimum size=5.9mm},
+ proc/.style={rectangle,draw,minimum height=7.6mm,minimum width=28mm,inner sep=2.5pt}
+}
+\newcommand{\sourceexample}[2]{\par\medskip\noindent\begin{minipage}{\linewidth}%
+\textbf{#1}\par\small\setlength{\topsep}{5pt}\verbatiminput{examples/#2.gs}%
+\end{minipage}\par\nobreak\vspace{5pt}\noindent\ignorespaces}
+\newcommand{\gsfile}[1]{\par\smallskip\noindent\begin{minipage}{\linewidth}\small\verbatiminput{examples/#1.gs}\end{minipage}\par\smallskip}
+\newcommand{\graphpic}[2]{\begin{figure}[!htbp]\centering
+\input{figures/#1.tex}\par
+\caption{#2}\label{fig:#1}\end{figure}}
+\setlength{\textfloatsep}{14pt plus 3pt minus 3pt}
+\setlength{\intextsep}{13pt plus 2pt minus 2pt}
+\setlength{\tabcolsep}{5.5pt}
+\widowpenalty=8000\clubpenalty=8000
+\renewcommand{\topfraction}{.9}\renewcommand{\bottomfraction}{.78}
+\renewcommand{\textfraction}{.09}
+\renewcommand{\floatpagefraction}{.6}
+\hypersetup{pdftitle={GS-DSL Basic: Graph Representations, Synthesis, and Verification of Integer Sequences},pdfauthor={Michael Audric}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\gs}{\mbox{GS-DSL}}
+\newcommand{\seq}[3]{#1[#2:#3]}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Cons}{Cons}
+\DeclareMathOperator{\step}{step}
+\setlength{\emergencystretch}{1.6em}
+\renewcommand{\arraystretch}{1.12}
+\raggedbottom
+\title{\vspace{-1.7em}\LARGE\bfseries GS-DSL Basic\\[4pt]
+\Large Graph Representations, Synthesis, and Verification\\of Integer Sequences}
+\author{Michael Audric}
+\date{\small December 26, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A finite prefix of an integer sequence can be consistent with several
+distinct generating mechanisms. We introduce GS-DSL Basic, a
+domain-specific language in which a directed graph generates labeled
+tokens by means of guarded transitions, nonnegative multiplicities, and
+positive integer delays. A signed observation of the population defines
+the output sequence. We characterize conditions under which a change of
+representation preserves the output and show how a local edge modification
+can distinguish equivalent graphs. For specified fragments, we prove in
+Lean~4 that queue execution agrees with path enumeration, characterize
+the continuations forced by a finite template, and verify a matrix
+certificate for linear recurrences. Differential tests cover 210 execution
+traces and 307 synthesis queries. In a retrospective evaluation on 7,008
+OEIS sequences with 25 observed terms, the hybrid selection procedure
+predicts the next term exactly in 72.40\% of cases and the complete
+ten-term continuation in 55.18\%. Requiring an executable program for
+the entire continuation yields 54.45\% on the same sample.
+\end{abstract}
+\noindent{\small\textit{Keywords.} Integer sequences, program synthesis,
+weighted automata, formal verification.\par}
+
+\section{Introduction}
+A program inferred from the first 15 terms of OEIS sequence A000493~\cite{oeis}
+reproduces the next ten terms exactly. At the eleventh unobserved
+position, the program predicts zero, whereas the recorded value is
+$-1$. A matrix certificate proves that the program satisfies its inferred
+recurrence at every index. The discrepancy therefore concerns the
+choice of recurrence for this sequence, independently of the correctness
+of its implementation.
+
+This distinction motivates three questions about sequence synthesis.
+The first concerns the relation between graph execution and its mathematical
+semantics. The second concerns the continuations shared by all programs
+in a given family that reproduce the observed prefix. The third concerns
+the predictive accuracy of a selected program on subsequent observations.
+
+Our main result characterizes prediction over a finite template. If the
+set of consistent assignments is nonempty, exhaustive enumeration either
+returns a continuation common to all assignments or identifies
+disagreement. In the latter case, each proposed continuation has a
+counterexample among the consistent assignments. The restriction to a
+specified family is essential. A single state with a level-dependent
+observation can realize any prescribed finite continuation.
+
+Sections~\ref{language}--\ref{atlas} define the language and relate its
+graph, tree, and register representations. Sections~\ref{search}--\ref{calculus}
+establish the synthesis and equivalence results.
+Section~\ref{induction} describes candidate generation and ranking.
+The empirical study in Section~\ref{data} distinguishes results for
+the graph module from those for the full selection procedure.
+
+\subsection{Related work and scope}
+Jumping succession rules produce descendants at later levels. Ferrari et al.\ analyze their generating functions \cite{ferrari}. Bilotta et al.\ study the conversion from linear recurrences to succession rules \cite{bilotta}. We allow signed readouts of nonnegative populations. The linear witness in Section~\ref{linear} is a simulation of unary weighted automata in the sense of the linear representation framework \cite{kiefer}.
+
+The finite family of consistent assignments is a version space \cite{mitchell}. Our template fixes the grammar and restricts its holes to finite domains, a special case of syntax-guided synthesis \cite{sygus}. We relate unanimity in this space to a formally verified execution semantics and an exhaustive enumeration procedure. The empirical study examines how agreement among a bounded set of retrieved candidates differs from agreement over the full version space.
+
+Prior work studies learned synthesis of programs for integer sequences \cite{gauthier}, inductive equivalence proofs for OEIS programs \cite{induction}, symbolic and numeric recurrence prediction \cite{dascoli}, and exact equation discovery \cite{gec}. Our analysis concerns the relation between the executable graph representation, the search space, and the guarantees available for an inferred continuation.
+
+\section{The GS-DSL language}\label{language}
+A \gs{} program specifies a finite directed graph, a population of initial
+tokens, and a rule for observing the population at each level. Each
+token occupies a control state and carries integer registers. The set
+of reachable register values and the population size may both be
+unbounded. The same semantics accommodates a clock, a register recurrence,
+a weighted production matrix, and a parameterized generating tree.
+The executable syntax is implemented in \code{gsdsl\_stage7c2.py}. The intermediate graph and view objects are defined in \code{gsdsl\_stage7c.py}.
+
+\subsection{Concrete syntax and well-formedness}
+The following EBNF describes the canonical line-oriented source emitted by the compiler. Each statement occupies a single line. Spaces shown inside quoted terminals are lexical separators. Brackets in this grammar mean optional syntax, and braces mean repetition, not literals in source files. The parser also accepts comments beginning with \code{\#}, blank lines and declarations interspersed with other graph statements.
+
+\begingroup\small
+\begin{verbatim}
+program     = graph | view-header, {transform}, program ;
+view-header = "view stride", positive-integer, EOL ;
+transform   = "transform", transform-name, EOL ;
+graph       = state, {state}, {seed}, {rule}, {observation} ;
+state       = "state", identifier, "(", [id-list], ")", EOL ;
+seed        = "start", natural, "as", literal-call, EOL ;
+rule        = "at", identifier, ":", [binder], "emit", call,
+              "weight", expr, "after", positive-integer,
+              "when", expr, EOL ;
+binder      = "for", identifier, "in range(", expr, ",", expr,
+              "):" ;
+observation = "observe", identifier, ":", expr, EOL ;
+call        = identifier, "(", [expr-list], ")" ;
+literal-call= identifier, "(", [integer-list], ")" ;
+expr-list   = expr, {",", expr} ;
+\end{verbatim}
+\endgroup
+
+\noindent Here \code{id-list} and \code{integer-list} are analogous comma-separated lists. A \code{natural} is a nonnegative integer literal. Names are ASCII identifiers. The reserved name \code{level} denotes the zero-based current level. Declared state names and register names within a state are unique. A destination's arity must match its declaration. Source registers and, where present, a fresh range binder are in scope for edge expressions. The binder is not in scope in its own bounds. An observation refers to a declared state, is unique for that state, and defaults to zero when absent. All emissions from a token use its old environment. They do not mutate it in place.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Core statements in the executable language.}
+\label{syntax-table}
+\begin{tabular}{@{}p{.27\linewidth}p{.66\linewidth}@{}}
+\toprule
+Statement & Interpretation\\\midrule
+\code{state A(x,y)} & State with two integer registers.\\
+\code{start 1 as A(1,1)} & One initial token at level zero.\\
+\code{at A: emit B(...)} & Production rule with simultaneous register update.\\
+\code{weight e} & Nonnegative integer number of children per parent.\\
+\code{after d} & Positive fixed delay in generation levels.\\
+\code{when g} & Enabled exactly when the integer guard is nonzero.\\
+\code{for j in range(l,h):} & Repeat the production for $l\le j<h$.\\
+\code{observe A: e} & Signed integer contribution per token in state $A$.\\
+\code{view stride s} & Subsample the underlying trace at indices $0,s,2s,\ldots$.\\
+\code{transform sum} & Apply a named sequence transformation.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The expression parser accepts integer literals, registers, \code{level}, parentheses, unary minus and the integer operators \code{+}, \code{-}, \code{*}, \code{**}, \code{\%}, \code{//}, \code{==}, and \code{<=}. The parser applies Python precedence rules and translates expressions into an intermediate representation restricted to permitted operations. In particular, \code{add(...)} and \code{mul(...)} accept variable arity. The functions \code{pow}, \code{mod}, \code{floor}, \code{exact}, \code{gcd}, \code{eq} and \code{le} take two arguments, while \code{root} takes three. The latter is defined only when the corresponding integer root is unique. \code{exact(a,b)} requires nonzero $b$ and divisibility. The implemented arithmetic primitives additionally include \code{sqrt}, \code{square}, \code{popcount}, \code{prime}, \code{nthprime}, \code{primepi}, \code{phi}, \code{tau}, \code{sigma}, \code{mobius}, \code{oddpart}, and \code{id}, together with base-dependent \code{digitsum}, \code{digitlen}, \code{firstdigit}, \code{reverse}, and \code{v}. Base-dependent operations require a literal base in $[2,256]$. A domain error, a negative multiplicity, or a resource-limit violation terminates execution. The formal total-function model in Section~\ref{sem} is not a verified implementation of this entire expression library.
+
+\subsection{Executable examples}
+The supplementary archive contains the following programs as executable
+\code{.gs} files. The examples illustrate expressiveness. The separate
+problem of inferring such programs from finite data is treated in
+Section~\ref{induction}.
+
+\sourceexample{Fibonacci numbers by branching.}{fibonacci}
+With population row $(A_n,B_n)$, the transition matrix is $\left(\begin{smallmatrix}1&1\\1&0\end{smallmatrix}\right)$ and the readout is $A_n+B_n$. Starting at $(0,1)$ yields $1,1,2,3,5,8,13,21,34,55$.
+
+\sourceexample{Fibonacci numbers by register updates.}{register}
+There is one token at every level. The update $(x,y)\gets(y,x+y)$ with observation $x$ gives $1,1,2,3,5,8,13,21,34,55$. Choosing the seed $(0,1)$ instead gives the unshifted Fibonacci sequence $0,1,1,2,\ldots$. Section~\ref{fib} proves why the first choice matches the branching example.
+
+\sourceexample{Factorials via variable multiplicity.}{factorial}
+Every token at level $n$ has label $n$. If the population is $p_n$, then $p_{n+1}=(n+1)p_n$, with $p_0=1$. The output is $n!$, namely $1,1,2,6,24,120,720,5040,40320,362880$. The growth of $n!$ exceeds the exponential bound for a fixed finite transition matrix.
+
+\sourceexample{Shifted Catalan numbers by a range rule.}{catalan}
+The label $k$ produces one child of each label from zero through $k+1$. With seed zero, the level sizes are $1,2,5,14,42,132,429,1430,4862,16796$. This is the standard Catalan succession rule after shifting each label by two. The finite type set therefore does not restrict the number of reachable integer-labeled states. Section~\ref{sem} gives the exact semantics of binders and Example~\ref{ex:delay} gives a guarded delayed production.
+
+\subsection{Views and transformation composition}
+A view separates the generation mechanism from a subsequent sequence transformation. For example, a clock with observation $2n+1$ and a cumulative-sum view gives squares beginning with one.
+\gsfile{transform}
+The interpreter first computes the underlying trace and selects the stride-$s$ subsequence, then applies the listed transformations in reverse textual order (the first transformation is outermost). The implemented names are \code{sum}, \code{difference}, \code{binomial:1}, \code{binomial:2}, \code{binomial:-1}, \code{jump:2}, \code{jump:3}, \code{euler}, and \code{square}. A view can wrap another program. The stride is limited to $1$ through $100$ by the executable parser. The transformation library belongs to the Python implementation. The Lean results reported here apply to the specified graph, matrix, and finite-template semantics, not to unrestricted composition of all views.
+
+\subsection{Candidate generation and prediction outputs}\label{architecture}
+For an observed prefix, the broader implementation proposes program candidates from arithmetic and conditional recurrences, exact algebraic and implicit-polynomial inference, inverse-transform searches, latent-register and lattice hypotheses, radix automata, integer filtering, and weighted or parameterized graph induction. A small learned policy schedules actions in early search lanes. Later stages add fallback candidates, preserving the existing incumbent where specified by the historical policy. The synthesis process is not a general exhaustive enumerator of all source programs. A source candidate must be executable and reproduce its entire observed prefix exactly; its forecast is then obtained by executing further levels. The selector receives no sequence identifier or future observation. Structural cost and incumbent retention are heuristic selection mechanisms, not proofs of generalization.
+
+The distinction between a program, a finite observed trace, and a proof is essential. Source syntax is translated to a graph or view IR for execution. Some linear candidates carry a projection witness, while finite-template search can report unanimity or two incompatible forecasts. The results of Sections~\ref{sem}--\ref{linear} give guarantees for those formal fragments. A prediction returned by the broader portfolio is not automatically a Lean-certified proof of the unknown sequence. Section~\ref{data} reports the measured graph-module experiment separately from the historical portfolio and the pending final evaluation.
+
+\section{Timed production graphs}\label{sem}
+Let $\N$ include zero. A token $b=(s,x,c)$ consists of a state, a finite vector of integer registers, and a multiplicity $c\in\N$. A graph has finite seed and rule lists and a signed observation $o_s(t,x)\in\Z$. Each rule has a source, a destination $s'$, a delay $\delta\geq 1$, and total functions for a guard $g$, a multiplicity $w\in\N$ and a simultaneous update $U$. Expressions are evaluated at the current level $t$ in the old register environment. For a rule without a binder the only environment is $x$. With a binder the environments are
+\[
+   (x,j),\qquad L(t,x)\leq j < H(t,x),\qquad j\in\Z .
+\]
+This list is empty if the upper bound does not exceed the lower bound. All functions in this section are mathematical functions. An implementation with limits on bits, configurations or binder lengths can reject a run.
+
+\subsection{Execution}
+An event $(r,b)$ in the queue at level $t$ is due at $t+r$. Seeds start with $r=0$. An event with $r>0$ contributes zero now and becomes $(r-1,b)$ in the next queue. A due event contributes $c\,o_s(t,x)$ and is consumed. For each matching source and each environment $e$, an enabled rule produces exactly
+\begin{equation}\label{emit}
+   \bigl(\delta-1,(s',U(t,e),c\,w(t,e))\bigr)
+   \quad\text{if }g(t,e)\ne 0\text{ and }c\,w(t,e)>0 .
+\end{equation}
+Every event in~\eqref{emit} enters the queue at $t+1$. Hence its due level is $t+\delta$. Repeated rules contribute separate events. Write $C_t(b)$ for the list emitted by a due token and $Q_{t+1}$ for the concatenation of all successor lists from $Q_t$. The evaluator $\Tr_P(h)$ returns exactly $h$ observations, starting at level zero, for a program $P$.
+
+\begin{example}\label{ex:delay}
+Consider the following source, with the initial token in state $A$.
+\gsfile{delayed}
+At level four, $A$ schedules two copies of $B$ for level six. Counting the seed as level zero, the first nine observations are $1,1,1,1,1,1,3,3,3$. The theorem \code{Trial.delayed} checks the trace in Figure~\ref{fig:delay} by kernel reduction on the corresponding Lean program.
+\end{example}
+
+\graphpic{delay}{Scheduled and active tokens in Example~\ref{ex:delay}. Counts refer to the start of each level. The transition at $t=4$ creates two pending tokens that become active at $t=6$.}
+
+\subsection{Path semantics and equivalence to queue execution}
+Let $F_t(h,r,b)$ denote one pending event's contribution at level $t+h$, evaluated by expanding its descendants without constructing the global queue. The base values are $F_t(0,0,b)=c\,o_s(t,x)$ and $F_t(0,r+1,b)=0$. At a positive horizon set
+\begin{align*}
+ F_t(h+1,r+1,b)&=F_{t+1}(h,r,b),\\
+ F_t(h+1,0,b)&=\sum_{(r',b')\in C_t(b)}F_{t+1}(h,r',b').
+\end{align*}
+All sums count occurrences. Positive delays make the horizon decrease at each recursive call. The sequence denoted by $P$ is $a_P(h)=\sum_{(r,b)\in Q_0} F_0(h,r,b)$. Write $\seq{a}{i}{j}$ for the block at indices $i,\ldots,j-1$.
+
+\begin{theorem}[Execution and timing]\label{execution}
+For all $P,m,h$, $\Tr_P(m)=\seq{a_P}{0}{m}$ and
+$\Tr_P(m+h)=\Tr_P(m)\mathbin{+\!\!+}\seq{a_P}{m}{m+h}$, where $+\!\!+$ denotes concatenation. A child of delay $\delta$ emitted at $t$ contributes zero before $t+\delta$ and contributes its signed observation multiplied by its population at $t+\delta$.
+\end{theorem}
+\begin{proof}
+For a queue $Q$ put $V_t(Q,h)=\sum_{(r,b)\in Q}F_t(h,r,b)$. Splitting a sum over concatenated successor lists gives $V_t(Q,h+1)=V_{t+1}(\step_t Q,h)$, where $\step_t Q$ is the next queue. The two clauses of the recursion establish this identity separately for waiting and due events. At horizon zero the sum is the current observation. Induction on trace length now proves the first equality. Splitting the resulting block proves the second. Iterating the waiting clause $\delta-1$ times from $t+1$ proves the timing assertion.
+\end{proof}
+
+\begin{lemma}[Coalescing equal events]\label{merge}
+At every horizon, two events with equal remaining delays, states and registers and positive counts $c_1,c_2$ can be replaced by one event of count $c_1+c_2$ without changing the observation.
+\end{lemma}
+\begin{proof}
+Multiplying a positive count by $k>0$ preserves all guard results, environments, register updates and zero-weight tests. It multiplies every emitted count by $k$. Induction on $h$ gives $F_t(h,r,(s,x,kc))=kF_t(h,r,(s,x,c))$. Apply this identity at $c=1$ and distribute addition. The argument uses the restriction that expressions cannot inspect the population count.
+\end{proof}
+
+\input{atlas}
+\section{Finite synthesis and forced continuations}\label{search}
+A template $T$ is a total builder from integer assignments to programs. Each hole has a finite list of values $D_i$. An assignment is legal when it has exactly one entry from each list in order. The empty product contains the empty assignment. If any hole has no choices, there are no legal assignments. Repeated entries may duplicate results and have no effect on the following membership statements.
+
+For an observed block $y$ of length $m$ and a horizon $h$, define
+\begin{align*}
+ \V_T(y)&=\{\theta\in\textstyle\prod_i D_i:\seq{a_{T(\theta)}}{0}{m}=y\},\\
+ \F_T(y,h)&=\{\seq{a_{T(\theta)}}{m}{m+h}:\theta\in\V_T(y)\}.
+\end{align*}
+Here $\theta$ is a parameter vector and $a_{T(\theta)}$ is the sequence of its program. The implementation recursively enumerates the domain lists. For each vector it runs the queue, rejecting it at the first unequal observation. For each survivor it runs $m+h$ levels and drops the first $m$ observations.
+
+\begin{theorem}[Exact finite search]\label{searchthm}
+The assignment list returned by this procedure has membership set $\V_T(y)$, and the forecast list has membership set $\F_T(y,h)$. If $v$ is any further observed block of length $h$, then
+\[
+ \V_T(y\mathbin{+\!\!+}v)=
+ \{\theta\in\V_T(y):\seq{a_{T(\theta)}}{m}{m+h}=v\}.
+\]
+\end{theorem}
+\begin{proof}
+Induction on the domain lists shows that the Cartesian product enumerator produces exactly the legal vectors. For any queue and starting level, induction on $y$ shows that early acceptance is equivalent to equality of the length-$m$ execution with $y$. Apply Theorem~\ref{execution} and the membership rule for a filtered list. The block decomposition of that theorem proves both the map from survivors to forecasts and the refinement identity.
+\end{proof}
+
+\begin{theorem}[Maximal nonvacuous prediction]\label{main}
+Let $\Cons_T(y,h)$ return the first forecast if the list is nonempty and every forecast equals the first. Otherwise it abstains. For every block $z$,
+\[
+ \Cons_T(y,h)=z
+ \quad\Longleftrightarrow\quad
+ \V_T(y)\ne\varnothing\ \ \text{and}\ \
+ \forall \theta\in\V_T(y),\ \seq{a_{T(\theta)}}{m}{m+h}=z.
+\]
+When $\V_T(y)$ is nonempty and the procedure abstains, every proposed $z$ has a counterexample in $\V_T(y)$.
+\end{theorem}
+\begin{proof}
+A successful list check supplies an element and equality of every member to that element. Theorem~\ref{searchthm} transfers both facts to the version space. Conversely, pick any survivor. Its forecast equals $z$, as does every other forecast, so the check succeeds. In the nonempty case, the absence of a counterexample to some proposed $z$ would force the check to succeed, contradicting abstention.
+\end{proof}
+
+The guarantee is maximal for whole blocks that are valid for every consistent assignment. A statistical predictor may choose a block on which the assignments disagree. Its correctness then depends on further assumptions. A block may be certified even when several programs are consistent with the prefix. For example, in Example~\ref{ex:delay}, allow $\delta\in\{1,2\}$. Both programs give the same next two terms after the seed. They disagree at level five (Figure~\ref{fig:ambiguity}).
+
+\graphpic{ambiguity}{Effect of the delay on the continuation of a common prefix. Both assignments agree through level 4 and differ at level 5. The vertices indicate observations at successive levels.}
+
+\begin{proposition}[Unrestricted finite extensions]\label{unrestricted}
+For every pair of finite integer lists $y,z$ there is a one-state timed program having prefix $y$ followed by $z$.
+\end{proposition}
+\begin{proof}
+Let $v=y\mathbin{+\!\!+}z$. Start with one token that emits one copy of itself at the next level. Observe the value $v_t$ for $t<|v|$ and zero thereafter. This is a finite table, expressible as $\sum_{i<|v|} v_i\mathbf{1}\{t=i\}$ using level equality. The population remains one. Induction on the table length yields the claim.
+\end{proof}
+
+This construction is a boundary case, excluded from the experimental templates. Even perfect agreement in a restricted family cannot establish that the family contains the unknown source. Exhaustive search visits $N=\prod_i |D_i|$ assignments. With $K$ survivors and maximum execution cost $R(j)$ for $j$ levels, the execution cost is bounded by $N R(m)+K R(m+h)$ in addition to enumeration and list operations. Branching may make $R$ exponential. No completeness claim applies after truncating the search.
+
+\section{Linear certificates}\label{linear}
+Consider separately the constant, unit-delay fragment with $k$ states, no registers, a seed row $u\in\N^k$, and a signed observation column $w\in\Z^k$. Sum the weights of all edges from $i$ to $j$ to form $B_{ij}$. Counting emissions by source gives $v_{n+1}=v_n B$ with $v_0=u$. The observable is $v_n w$. This fragment has its own edge-list semantics and proof in Lean. We do not assume that a graph with unbounded registers has a finite matrix realization.
+
+Suppose that the proposed model has order $d>0$ and integer coefficients, with
+\[
+  a_{n+d}=\sum_{j=0}^{d-1} c_j a_{n+j}.
+\]
+Write $x=(a_0,\ldots,a_{d-1})$. In the row-vector convention the companion matrix $A$ has column $j$ equal to $e_{j+1}$ for $0\le j<d-1$, and final column $c=(c_0,\ldots,c_{d-1})^\top$. Thus multiplication by $A$ advances the recurrence window. To represent negative coefficients without negative populations, set $P_{ij}=\max(A_{ij},0)$, $Q_{ij}=\max(-A_{ij},0)$ and split $x=x^+-x^-$ in the same way. Define
+\[
+ B=\begin{pmatrix}P&Q\\Q&P\end{pmatrix},\qquad
+ D=\begin{pmatrix}I_d\\-I_d\end{pmatrix},\qquad
+ u=(x^+,x^-),\qquad w=De_0.
+\]
+This construction uses $2d$ states. For nonnegative $A$ and $x$, taking $B=A$, $u=x$, $D=I_d$ and $w=e_0$ uses $d$. Neither construction asserts minimality. The checker also accepts projections unrelated to this particular construction.
+
+\begin{theorem}[Soundness of the projection check]
+Let $d>0$. For any $k$-state realization $(u,B,w)$ and integer matrix $D$ of size $k\times d$, assume
+\begin{equation}\label{eq:conditions}
+ uD=x,\qquad BD=DA,\qquad w=De_0.
+\end{equation}
+Then $a_n=uB^nw$ has the prescribed initial window $x$ and satisfies the specified recurrence at every $n\ge0$. If $u$ and $B$ are nonnegative, all populations are nonnegative.
+\end{theorem}
+\begin{proof}
+The invariant $v_nD=xA^n$ holds at $n=0$ by the first equality. The inductive step is $v_{n+1}D=v_nBD=v_nDA=xA^{n+1}$. Reading coordinate zero gives $a_n=xA^ne_0$. The shift columns imply $(xA^n)_j=a_{n+j}$ for $j<d$. Evaluating the last column at time $n$ gives $a_{n+d}=\sum_{j<d}c_j a_{n+j}$. Nonnegative integer sums of products preserve nonnegativity. For the split construction, block multiplication gives $BD=(A^\top,-A^\top)^\top=DA$, and the remaining identities follow from the definitions.
+\end{proof}
+
+\subsection{Realization of a signed recurrence}
+Consider $a_{n+2}=a_{n+1}-a_n$ with $a_0=a_1=1$. The terms start $1,1,0,-1,-1,0$. Here
+\[
+ A=\begin{pmatrix}0&-1\\1&1\end{pmatrix},\qquad
+ B=\begin{pmatrix}0&0&0&1\\1&1&0&0\\0&1&0&0\\0&0&1&1\end{pmatrix},
+ \qquad w=(1,0,-1,0)^\top .
+\]
+The first population is $(1,1,0,0)$. After one step it is $(1,1,0,1)$ and after two steps it is $(1,1,1,2)$. The observed difference between the first and third coordinates is consequently $1,1,0$. The file \code{Example9.lean} proves the recurrence for this six-edge list by kernel reduction of the finite check and application of the general theorem.
+
+\graphpic{signed}{Realization of a signed transition by nonnegative populations. The initial vector in (a) is $(1,1)$. In (b) all six transitions have unit weight, and the observation is the difference between the populations of $0^+$ and $0^-$.}
+
+The source below calls the four states $P,R,N,S$ respectively. A negative
+coefficient changes the sign class of a child. Each actual edge has
+nonnegative multiplicity.
+\gsfile{signed}
+\input{algebra}
+\input{induction}
+\section{Implementation and differential validation}
+The formal development uses Lean 4.19.0 and its standard library \cite{lean}. The mathematical register model uses total functions for guard, update, multiplicity, bounds and observation. It does not assign a silent default to a negative multiplicity in a source program. Such an expression must be excluded or shown nonnegative before translation. The experiments instantiate the functions directly, with weights nonnegative on all reachable environments. An independent implementation of the execution rules in Python parses source and schedules tokens by absolute level, combining equal state and register pairs. The abstract Lean evaluator retains individual events and decrements waiting times. Lemma~\ref{merge} justifies the additive operation on equal events.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Proof obligations in the Lean sources. Names in the right column omit namespaces.}
+\label{obligations}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Obligation & Declaration\\
+\midrule
+Rule eligibility and delay & \code{enabled}, \code{silence}, \code{due}\\
+Queue and path semantics & \code{trace\_eq}, \code{extend\_trace}\\
+Population coalescence & \code{merge}\\
+Finite products and early rejection & \code{product\_spec}, \code{early\_ok}\\
+Exact version space and blocks & \code{exact\_search}, \code{exact\_forecasts}, \code{refine}\\
+Uniform prediction and abstention & \code{maximal}, \code{counterexample}\\
+Arbitrary finite extension & \code{arbitrary\_extension}\\
+Matrix and recurrence & \code{levels\_eq}, \code{edge\_certificate}, \code{unique}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Four finite templates}
+We compare the Lean implementation with the uncapped Python template enumerator on four families. All domains are specified in the supplement. In the first family, $A(x,y)$ starts at $(1,0)$ and always emits $A(x+i,y+1)$. For even $y$ it also emits $x+b$ copies of $B(x,y)$. The latter emits $k$ copies of $A(x+1,y)$. Every token contributes one. The parameters $i,k\in\{1,2,3\}$ and $b\in\{0,1,2\}$ give 27 assignments. The second family allows a delay of one, two or three on the edge from $A$ to $B$.
+
+The range family starts at $x=1$. At level $t$ it emits $k$ copies of $j$ after $\delta$ levels for each $L\le j<(x\bmod 3)+H$ with $j+t$ even. The observation is $x-t$ per copy. We use $L\in\{-1,0,1\}$, $H\in\{0,1,2,3\}$, $k\in\{1,2\}$ and $\delta\in\{1,2,3\}$. This tests negative bounds, empty ranges, nonzero negative guards and signed observations. The final family varies the trigger in Example~\ref{ex:delay} from four through eight, the delay from one through three and the multiplicity from one through two.
+
+We compare the first eleven terms for every assignment. Within each family and $m\in\{2,5,8\}$, we use each distinct length-$m$ prefix as a query and add one impossible query consisting entirely of $-777$. The forecast horizon is three. For every query we compare the ordered list of assignments, all their predicted blocks and the unanimity decision. As a further check we group the fully generated eleven-term traces by prefix and compare the resulting lists with the search results.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Exhaustive differential tests. A unique result has one surviving assignment. Agreement requires several survivors with a common block.}
+\label{diff}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Family & Programs & Queries & Unique & Agree & Disagree & Empty\\
+\midrule
+Parity &27&60&54&0&3&3\\
+Delayed parity &81&151&135&0&13&3\\
+Range &72&84&36&26&19&3\\
+Hidden trigger &30&12&2&5&2&3\\
+\midrule
+Total &210&307&227&31&37&12\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The implementations agree on all 210 traces and 307 queries, covering 20,259 assignment--query pairs. Of the 295 satisfiable queries, 258 force a block. Among these, 31 leave the assignment unresolved. For example, all 30 trigger programs produce $[1,1]$ and agree on $[1,1,1]$ for the next three levels. Given five initial ones, all 30 still fit, yet settings $(\delta,t_{\rm trigger},k)=(1,4,1)$ and $(1,4,2)$ now predict $[2,2,2]$ and $[3,3,3]$. This is a consistency test within known finite families. The query construction ensures that every positive case has a generating assignment. No natural-data prediction rate follows from Table~\ref{diff}.
+
+\subsection{Scope of formal verification}
+The parser, state renaming, Python exporter, file decoder and runtime execution connect the archive to the theorem. These components have no end-to-end refinement proof. The exporter reconstructs the matrix from parsed edges, accounts for lexical renaming of states above index nine, and emits a rectangular integer witness. A Lean batch program evaluates the same predicate used in the theorem. This gives a reusable proof about accepted inputs, with a runtime audit of the exported records. The worked linear realization and eight timed or search examples also use kernel reduction.
+ The axiom reports list only propositional extensionality, quotient soundness and, for some statements, classical choice. Theorems about the Lean enumerator do not certify the parser, the optimized tree search or Python resource limits. We have not proved an embedding between the separate Lean representations of timed and matrix graphs.
+
+\section{Retrospective evaluation on OEIS sequences}\label{data}
+The archived experiments use two samples. The evaluation of the graph
+module and the original portfolio (9F) covers 10,000 identifiers.
+Subsequent paired comparisons use 7,008 of these identifiers after the
+exclusions in Section~\ref{portfolio}. The final policy (10E) has yet to be
+evaluated on all 10,000 identifiers under the protocol in
+Section~\ref{pending}.
+\subsection{Candidate generation}
+Let $a_0,\ldots,a_{m-1}$ be the observed integers. For increasing orders $d$, we solve the overdetermined system
+\[
+  a_{t+d}=\sum_{j=0}^{d-1} c_j a_{t+j},\quad 0\le t<m-d,\qquad
+  d\le \min\{12,\lfloor(m-3)/2\rfloor\}.
+\]
+The cap reserves at least three equations beyond the number of unknowns. A Berlekamp--Massey pass modulo $1\,000\,000\,007$ supplies a lower bound on integer recurrence order \cite{massey}. Any monic integer recurrence reduces to a recurrence of the same nominal order modulo the prime. A smaller modular order therefore cannot certify the integer order. Rational row reduction requires full column rank, integral coefficients, and exact replay of every observed equation. The all-zero prefix receives a separate order-one model.
+
+The earlier graph module, denoted $G_0$, combines bounded nonnegative realization, succession rules, periodic polynomial productions and weighted path models. The extended module $G$ preserves an existing prediction from $G_0$. Otherwise it ranks new verified-prefix candidates by structural cost, encoded source length and deterministic tie breaks. The new candidates comprise linear realizations $L$ and typed production trees $T$. Here and below, a candidate that matches the prefix still needs evaluation on future terms.
+
+\subsection{Data and scoring}
+We replayed the graph module on a supplied \code{OEIS\_easy.txt} snapshot with 10,000 distinct identifiers. The file hash is pinned in the reproduction scripts. For each run a row supplies the first $m\in\{15,25\}$ terms and a hidden block of ten terms beginning at zero-based index $m$. No identifier, definition or target term enters candidate generation. For $h\in\{1,10\}$, scoring is
+\[
+ S_h=\frac{1}{10\,000}\sum_i
+ \mathbf{1}\{\text{issued and exact on all }h\text{ terms of row }i\}.
+\]
+An abstention contributes zero. This is an evaluation of the cumulative graph module. Section~\ref{portfolio} evaluates the broader portfolio separately. Prior development used this snapshot. We treat all scores as descriptive and do not assume the rows are independent.
+ The snapshot of OEIS entries \cite{oeis} was supplied locally. Appendix~\ref{examples} gives its SHA-256 digest. Both prefix lengths use the same identifiers.
+
+\subsection{Paired ablation}
+We regenerated every forecast from numeric prefixes and compared a canonical digest of the 20,000 records with the archive. The digest covers identifiers, prefix lengths, held-out blocks, old and new predictions, candidate programs and search statistics. It excludes time and two oracle flags. The digests matched. For $G_0+L$ we preserve $G_0$ when present and otherwise select the linear candidate, if any.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Number of issued and exact predictions per 10,000 sequences.}
+\label{natural}
+
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{15 observed terms}&\multicolumn{3}{c}{25 observed terms}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Method & Issued & Next-1 & Next-10 & Issued & Next-1 & Next-10\\
+\midrule
+Earlier module $G_0$ &1,513&1,493&1,404&1,610&1,598&1,578\\
+Linear only $L$ &2,199&2,151&1,996&2,997&2,946&2,810\\
+$G_0+L$ &2,222&2,174&2,018&2,997&2,946&2,810\\
+Combined $G$ &2,222&2,174&2,018&2,997&2,946&2,810\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $m=15$, the combined module issues 23 forecasts on queries for which $L$ abstains. Twenty-two of these are exact ten-term blocks. At $m=25$ their forecasts coincide. Removing the new typed-tree component from $G$ changes no forecast or abstention at either length, although a tree is selected on eight and six successful additions respectively. In these cases a linear candidate already gave the selected answer.
+
+\paragraph{Agreement among retrieved candidates.}
+We examined the retrieved $L+T$ candidates prior to application of the incumbent policy. At $m=15$ there are 186 queries with several retrieved programs, and at $m=25$ there are 169. In each case those programs agree on the next ten terms. Their common forecast fails on 17 and 6 queries respectively. The retrieval procedure has limits on indexed matches and graph assignments, and the membership of the unknown source in its grammar is unproved. Thus even unanimous votes from the retrieved programs need not give correct extrapolations. This is consistent with Theorem~\ref{main}.
+
+\paragraph{Published Transformer baselines.}
+D'Ascoli et al.\ \cite[Section 4.1 and Table 7]{dascoli} take the first
+10,000 OEIS entries labelled easy. Their forecasts use 15 or 25 inputs
+and target one or ten terms with tolerance $10^{-10}$. Table~\ref{prior}
+records the published figures for context. The numbers refer to the
+authors' evaluation. We have neither established snapshot identity nor
+rerun the two Transformers. We do not treat a comparison across different
+splits as a matched test.
+
+\begin{table}[!htbp]\centering\small
+\caption{Published OEIS results from D'Ascoli et al.\ \cite[Table 7]{dascoli}, in percent.}\label{prior}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{15 observed}&\multicolumn{2}{c}{25 observed}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+TM-OEIS & Next-1 & Next-10 & Next-1 & Next-10\\\midrule
+Symbolic &33.4&19.2&34.5&21.3\\
+Numeric &53.1&27.4&54.9&29.5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Baseline portfolio and horizon-specific forecasts}\label{portfolio}
+A separate run of the frozen portfolio (9F) used two workers and a 60-second limit per query. Across 10,000 identifiers and both prefix lengths we recorded 11,495 predictions, 8,352 abstentions, 151 timeouts and two errors. Counting every missing prediction as a miss, the exact one- and ten-step rates were 46.14\% and 32.11\% for $m=15$, and 46.82\% and 38.73\% for $m=25$. The rates were unchanged under relative tolerance $10^{-10}$ with exact equality at zero.
+
+For the paired comparisons in Table~\ref{tab:policies}, we set aside the 2,720 recorded development identifiers and another 272 identifiers sharing their first 15 values with a development row. This left the same 7,008 identifiers at both lengths. Development of the system had already drawn on aggregate results from this snapshot. Related sequences can also cross the split. These experiments describe the effects of successive policies on historical data.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Exact predictions on 7,008 identifiers per input length. The final two policies issue only a scalar forecast.}\label{tab:policies}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{$m=15$}&\multicolumn{2}{c}{$m=25$}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Policy & Next-1 & Next-10 & Next-1 & Next-10\\
+\midrule
+Frozen portfolio (9F) & 3,158 & 2,232 & 3,227 & 2,699\\
+Reranked forecasts (10A) & 3,201 & 2,258 & 3,254 & 2,720\\
+Structural and numeric recovery (10B) & 4,348 & 2,701 & 4,493 & 3,151\\
+10B with catalog overrides only & 4,602 & --- & 4,695 & ---\\
+One-step specialist (10C) & 4,731 & --- & 4,854 & ---\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 10A ranker used a gradient-boosted classifier to choose among archived continuations. The 10B policy kept these selections and filled 5,992 abstentions. Of its 874 additional exact blocks, 801 came from structural matches, including 499 from continued fractions of square roots. Repeated one-step numeric predictions supplied the other 73. Only 790 of the 908 new structural forecasts were also replayed through the source interpreter. Some alternatives in the 9F archive retain only their values. Consequently the hybrid scores measure prediction and do not count verified programs.
+
+The 10C specialist first checks a bounded catalog including digit predicates in bases 2 through 16, restricted partitions, and arithmetic sequences. When compatible templates give a strict majority for one value, the specialist can select it. Otherwise it retains prior structural recoveries and uses a gradient-boosted classifier to score individual integers on the remaining queries. Features include past lag agreement, residue frequencies and support among retrieved candidates. Training used development identifiers only. The one-step policy also attempts queries on which the earlier search timed out or failed. All later policies use additional computation after the frozen search.
+
+At $m=15$ the specialist corrected 519 misses and lost 136 hits, giving 67.51\% accuracy. At $m=25$ it corrected 455 misses and lost 94 hits, giving 69.26\%. Simply substituting its answer into the first position of the 10B block reduced exact block counts from 2,701 to 2,679 and from 3,151 to 3,150. We therefore keep the two forecasts separate. The specialist's answer need not agree with the first term of a selected program.
+
+\subsection{Extending programs to ten terms}
+The 10D search asks how often a short-horizon match can supply a whole block. We extended the digit generators and added families for Euler products, recursive generating functions, multiplicative functions and triangles. For example, one family reads a triangle by rows starting from $T(0,0)=1$, with zero entries outside each row and
+\[
+ T(r,k)=(a+br+ck)T(r-1,k)+(u+vr+wk)T(r-1,k-1).
+\]
+The bounded catalog contains 115,870 parameter tuples across all families. A ten-term index retrieves candidates. Each must reproduce the full prefix at an allowed offset. The search checks the raw prefix first, then transformed views in a fixed order. In the first view with matches, we collapse identical stored traces of up to 40 terms and require a strict majority for a single ten-term block. Additional filters chosen on development rows restrict the allowed families and views. A selected program supplies both outputs. Otherwise the block comes from 10B. The scalar uses a coprime factorization rule or a triangle boundary rule when applicable and falls back to 10C.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Paired changes in exact predictions under 10D relative to 10C for Next-1 and 10B for Next-10. Each row comprises 7,008 queries.}\label{tab:stageD}
+\begin{tabular}{@{}rlrrrrr@{}}
+\toprule
+$m$ & Output & Earlier hits & Gains & Losses & 10D hits & Accuracy\\
+\midrule
+15 & Next-1  & 4,731 & 76 & 3 & 4,804 & 68.55\%\\
+15 & Next-10 & 2,701 & 571 & 23 & 3,249 & 46.36\%\\
+25 & Next-1  & 4,854 & 95 & 2 & 4,947 & 70.59\%\\
+25 & Next-10 & 3,151 & 500 & 6 & 3,645 & 52.01\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the 10D policy in Table~\ref{tab:stageD}, the scalar and the first block entry differed at $m=15$ and $m=25$ on 1,077 of 6,975 and 1,059 of 6,974 issued blocks, respectively. Scoring only the first entry against all 7,008 queries gives 66.11\% and 67.81\%. As a post hoc diagnostic, we replaced the first entry of each available block with the scalar, keeping the remaining nine terms fixed. Missing vectors count as misses at both horizons. This gives 68.24\% and 46.09\% at $m=15$, and 70.23\% and 51.98\% at $m=25$. The substitution gained one exact block at each length and lost 20 and 3, respectively. The resulting vector need not be generated by a single program.
+
+\paragraph{Sensitivity to sequence families.}
+Digit predicates accounted for 298 of 548 and 327 of 494 net block gains. Reverting just those selections to 10B without another search gives 42.11\% and 47.35\%. A separate sensitivity check removes every row whose first 15 terms match a continued fraction of $\sqrt{d}$ for nonsquare $2\leq d\leq 1000$ at offsets 0 through 8. The 6,380 remaining identifiers yield 41.11\% and 47.30\% exact blocks. The absolute rates thus depend strongly on the family composition of this snapshot.
+
+\paragraph{Source replay.}
+The Python generators reproduced the prefix and selected block on all 3,280 program selections across the two lengths. On 2,574 of these queries the original \gs\ interpreter also reproduced this trace from exported source. The exporter lacked a translation in 498 cases and encountered a bound or domain error in 208. For example, the source for A000219 at $m=25$ uses the Euler transform with exponent $j$ on factor $(1-z^j)^{-1}$, predicting 696033 next. Retaining only block changes with successful source replay over the hybrid 10B baseline gives 3,071 and 3,479 hits (43.82\% and 49.64\%). Replay establishes finite agreement between implementations. The recorded future terms are scored separately.
+
+\subsection{Program synthesis and extended forecast horizons}\label{native}
+Two identifiers illustrate why a longer horizon matters. The first 50 terms of A000008 and A001312 coincide in our snapshot. At $m=25$, policy 10E selects the same generating function for both,
+\[
+ F(z)=\frac{1}{(1-z)(1-z^2)(1-z^5)(1-z^{10})}.
+\]
+Its next 25 coefficients agree with both records. At index 50, counting from zero, it predicts 341. The records contain 341 and 342 respectively. Any deterministic predictor given only the common 50-term prefix must miss at least one of these two answers.
+
+\graphpic{partition}{Euler transformation of the indicator of the allowed part sizes $\{1,2,5,10\}$. The plot shows only positive indices. The resulting coefficients agree with the common prefix of A000008 and A001312.}
+
+\gsfile{partition}
+The readout before the transform is a binary sequence. Each positive
+level with observation one adds a factor $1/(1-z^j)$. Adding a fifth
+allowed part at 50 would change the coefficient of $z^{50}$ by exactly
+one and leave the previous fifty coefficients untouched.
+
+\paragraph{Candidate construction.}
+We added four branches using the existing source language. The first searches for base-$b$ digits of an integer radical $M^{1/k}$. Let $V$ be the integer represented by the $m$ digits, with $d$ digits before the radix point. For $B=b^{m-d}$ the prefix requires
+\[
+ V^k \leq MB^k < (V+1)^k .
+\]
+The search uses integer arithmetic with $2\leq b\leq16$, $b^m\geq 10^{10}$, $1\leq d\leq3$, $2\leq k\leq40$ and $2\leq M\leq10^4$. Each subsequent digit takes one scaling step and $b-1$ guarded increments. For example, the selected model for A002580 generates the decimal digits of $\sqrt[3]{2}$.
+
+The source below performs ten microsteps per decimal digit. If $x$ is
+the integer formed by the digits emitted so far and $s$ is the scaled
+radicand, then $x^3\le s<(x+1)^3$ at each observation. Scaling to
+$(10x,1000s)$ puts the next root between $10x$ and $10x+10$. The nine
+remaining steps accept an increment exactly when its cube does not
+exceed $1000s$ in the old scale.
+\gsfile{cube_root}
+The next two branches invert the Euler transform when the initial value is one. If the observed exponents are binary, let $S$ be the positive indices with exponent one. We try four allowed parts with $\max S\leq12$, then two to eight parts with $\max S\leq\min(16,m-6)$. Each branch generates $\prod_{s\in S}(1-z^s)^{-1}$. Setting all later exponents to zero is a modeling assumption. Adding a part of size 50 leaves every coefficient through degree 49 unchanged and increases the next one by one.
+
+The last branch filters primes by whether a small integer is a nonzero $k$th power modulo the prime, optionally restricting the prime to $1\bmod k$. We require agreement on the next ten terms among retrieved matches. The first accepted branch must execute through $m+10$ and reproduce the full input. It supplies both forecasts. Otherwise 10E keeps both 10D outputs. The development diagnostics used the same 2,720 identifiers as before. A second arithmetic implementation reproduced the future traces of all 781 new selections using integer bisection, partition counting or direct enumeration of residues.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Paired changes in exact predictions from 10D to 10E. Each row comprises 7,008 queries, with missing forecasts counted as errors.}\label{tab:stageE}
+\begin{tabular}{@{}rlrrrrr@{}}
+\toprule
+$m$ & Output & 10D hits & Gains & Losses & 10E hits & Accuracy\\
+\midrule
+15 & Next-1  & 4,804 & 183 & 1 & 4,986 & 71.15\%\\
+15 & Next-10 & 3,249 & 297 & 4 & 3,542 & 50.54\%\\
+25 & Next-1  & 4,947 & 128 & 1 & 5,074 & 72.40\%\\
+25 & Next-10 & 3,645 & 223 & 1 & 3,867 & 55.18\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Sensitivity.}
+Of the improvements in Table~\ref{tab:stageE}, the four-part branch contributed 208 of 293 net block gains at $m=15$ and 126 of 222 at $m=25$. Reverting just this branch to 10D gives 47.57\% and 53.38\%. Restricting instead to identifiers whose entire input occurs only once in the evaluation set leaves 6,720 and 6,932 cases. On these subsets 10E achieves 70.95\% and 72.48\% for one term and 51.49\% and 55.42\% for ten. Related families may still overlap.
+
+For each input length, 1,000 of the 6,975 issued blocks differ from the scalar in their first entry. Taking that entry alone gives 68.79\% and 69.79\% across all queries. Substituting the scalar into the first position and counting missing vectors as misses for both scores gives 70.83\% and 50.36\% for $m=15$, and 72.06\% and 55.15\% for $m=25$. The substitution is a diagnostic and need not correspond to an executable program.
+
+\paragraph{Evaluating unchanged programs.}
+We froze each selected source before extending its execution. The table restricts each horizon to the new branches with sufficient recorded terms. The same identifier may appear at both input lengths.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Accuracy of fixed programs selected by 10E at extended horizons. Both counts of correct predictions refer to the same eligible cases.}\label{tab:extended}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$m$ & Selected & Horizon & Eligible & Exact first ten & Exact through horizon\\
+\midrule
+15 & 386 & 20 & 386 & 372 & 370\\
+15 & 386 & 30 & 367 & 353 & 351\\
+25 & 395 & 20 & 375 & 367 & 365\\
+25 & 395 & 30 & 341 & 336 & 333\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As shown in Table~\ref{tab:extended}, 759 of 781 selected programs predict the first ten terms exactly. Of the 689 such successes with at least 30 recorded future terms, five fail by that horizon. These conditional counts concern selected, recognizable families. They do not estimate the accuracy of the entire portfolio at 30 terms.
+
+\paragraph{Source coverage across the portfolio.}
+We separately extended translation for all 706 previously unexported 10D selections. Together with the earlier 2,574, all 3,280 reproduced their input and ten predicted values under the original interpreter. This measures finite replay. Some translations use bounded registers, scans or parameter-derived recurrence coefficients.
+
+After applying 10E and removing superseded sources, we could replay the selected block on 5,020 and 4,669 queries. Counting every block without a replayed source as a miss gives 3,494 and 3,816 exact blocks per 7,008 identifiers (49.86\% and 54.45\%). Of the replayed blocks, 4,459 and 3,231 have 30 recorded future terms. Execution limits prevented evaluation of 92 and 65 of these, leaving 2,826 of 4,367 and 2,314 of 3,166 exact through 30 terms.
+
+
+\subsection{Checking the linear witnesses}
+For every linear candidate we exported $k,d,u,x,w,c,B,D$. The batch checker accepted 2,199 records at $m=15$ and 2,997 at $m=25$. Increasing the first component of $w$ by one without changing $D$ caused rejection of all 5,196 modified copies, as required by $w=De_0$. This test exercises one corruption pattern. It does not quantify resistance to arbitrary malformed data. The same OEIS row can contribute one witness at each prefix length.
+
+We froze the program fitted to the prefix and evaluated it through the last available value. At $m=15$, 1,934 of the 1,996 Next-10 successes remained exact. At $m=25$, 2,678 of 2,810 remained exact. The later failures amount to 3.11\% and 4.70\% of the ten-term successes. Available suffixes vary in length, so these fractions cannot be read as fixed-horizon failure probabilities.
+ At the two prefix lengths, 203 and 187 issued linear candidates fail within the first ten terms. Table~\ref{horizons} displays the changing denominators at longer horizons.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Exact blocks among issued linear forecasts with at least the indicated number of recorded future terms.}
+\label{horizons}
+
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Prefix & Next-10 & Next-20 & Next-30\\\midrule
+15 & 1,996 / 2,199 & 1,954 / 2,199 & 1,499 / 1,730\\
+25 & 2,810 / 2,997 & 2,222 / 2,462 & 1,646 / 1,902\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{An empirical ambiguity bound}\label{ambiguitybound}
+Group rows by identical input prefix $p$ and let $N(p,y)$ count occurrences of the ten-term suffix $y$ in that group. Any deterministic predictor with access only to $p$ can score at most $\sum_p\max_y N(p,y)$ exact blocks, since it must give every member of a group the same answer. Across the original 10,000 IDs at 15 inputs, 209 prefix groups have conflicting labels, giving a ceiling of 9,681 correct rows. At 25 inputs, 52 groups conflict and the ceiling is 9,933. These hindsight bounds only quantify collisions in this snapshot. They do not bound error on a new sample.
+
+\section{Typed trees and sensitivity to the grammar}
+The OEIS ablation attributes most gains to linear hypotheses. To isolate
+tree search, we consider synthetic targets with finitely many types and
+potentially unbounded integer labels. For example, a token labeled $k$
+producing $k+1$ copies of label $k+1$ generates $n!$ from label zero,
+exceeding the exponential growth bound of a fixed transition matrix.
+
+\subsection{Search procedure and experimental design}
+The first seven normalized counts index 127,008 two- and three-type
+descriptions, with up to 512 candidates tested per bucket. If earlier
+searches fail, a four-type cyclic search assigns production rows on
+first activation. The algorithm bounds each pending row's contribution
+and prunes a branch when the observed count lies outside the summed
+interval. The limits are 4,096 admissible assignments and eight distinct
+forecasts.
+
+With these settings fixed, we sampled 100 programs with replacement
+per type count $q\in\{2,3,4,5\}$ (seed 190912). Each type has a self-loop
+and an edge to its successor modulo $q$. Each edge independently draws
+a production uniformly from
+\[
+ \{[k],\ [k+1],\ (k+1)[k+1],\ [0,1,\ldots,k],\
+       (1+(k\bmod 2))[k+1]\}.
+\]
+Here $b[t]$ denotes $b$ children labeled $t$. The initial label is
+uniform on $\{0,1\}$. The interpreter and an independent simulator
+agreed on all 35 terms of each target. Both linear inference and the
+isolated $L+T$ module received the first 25 terms. Repeated targets
+retain their sampling weight.
+
+\subsection{Results by number of types}
+\begin{table}[!htbp]
+\centering\small
+\caption{Exact ten-term blocks after 25 inputs for 100 draws per type count. Distinct targets count different 35-term sequences within each row.}
+\label{tree}
+
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Types & Distinct targets & Linear exact & Search issued & Search exact\\
+\midrule
+2 & 90 & 21 & 100 & 100\\
+3 & 99 & 10 & 100 & 100\\
+4 & 100 & 2 & 100 & 100\\
+5 & 100 & 0 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For $q\le4$, search recovered all 300 blocks, compared with 33 for
+linear inference alone (Table~\ref{tree}). The default search abstained
+on all 100 five-type cases. When supplied with the five-type cycle
+topology and a budget of 4,096 assignments, the configurable solver
+recovered 94 targets. Fourteen searches reached a limit, in some cases
+after a match. The additional structural information makes this result
+conditional on knowledge of the generating grammar.
+
+\paragraph{Identifiability of the cycle size.}
+If every edge uses $(k+1)[k+1]$ and the initial label is zero, every
+token at level $n$ has label $n$. Counting all tokens gives
+$a_{n+1}=2(n+1)a_n$, hence $a_n=2^n n!$ for every cycle size. Doubling
+the edge weight of the single-state factorial program yields the same
+trace. Recovering the cycle size therefore requires additional observations
+even when the complete output sequence is known.
+
+\clearpage
+\section{Proposed protocol for the full evaluation}\label{pending}
+The proposed evaluation compares GS-DSL Basic through 10E with the
+numeric and symbolic Transformers of D'Ascoli et al.\ \cite{dascoli},
+denoted here by TM-OEIS. The numeric model predicts values directly.
+The symbolic model proposes a recurrence that can be evaluated on the
+prefix. The design comprises 10,000 identifiers at two prefix lengths,
+or 20,000 queries per method. This section specifies the protocol in
+advance of the full evaluation.
+
+\paragraph{Data and experimental controls.}
+The evaluation requires a fixed dataset, an ordered list of identifiers,
+and a record of the source, model, interpreter, dependency versions,
+random seeds, and selection rules. A matched comparison requires identical
+identifiers and terms. The 2,720 development identifiers and the 272
+additional prefix matches constitute separate reporting strata.
+
+\paragraph{Prediction procedure.}
+Each query exposes only the first $m\in\{15,25\}$ terms. The two queries
+for a given identifier are processed independently to prevent information
+from the longer prefix from affecting the shorter one. The full 10E
+procedure includes selection and recovery after candidate generation.
+The archived 9F generator alone therefore measures a different procedure.
+The prediction record contains the scalar forecast, ten-term vector,
+method, and executable source when available. Predictions are fixed
+before evaluation. Runtime records include elapsed time, worker count,
+resource limits, exceptions, and peak memory where available.
+
+\paragraph{Scoring.}
+The primary measures are exact one-step and ten-step accuracy, each
+with denominator 10,000 at a fixed prefix length. A missing forecast
+counts as an error. Secondary measures include first-entry accuracy
+of the block, coverage, conditional accuracy among issued forecasts,
+and accuracy under the executable-source requirement. A separate
+sensitivity analysis accepts $|\hat y-y|\leq 10^{-10}|y|$ for $y\ne0$
+and requires equality at zero. A block is correct only if every term
+meets the criterion. Differences from the published scoring conventions,
+decoding procedures, or computational budgets require explicit reporting.
+
+\paragraph{Paired comparisons.}
+For a given prefix length and horizon, let $b$ and $c$ denote the numbers
+of identifiers on which only Basic or only the comparator succeeds,
+respectively. The paired accuracy difference is $(b-c)/N$ for $N$
+matched identifiers. Both counts are required, since marginal accuracies
+alone do not determine them. An absent evaluation record indicates an
+incomplete comparison. An explicit abstention is a recorded outcome.
+The analysis distinguishes the full sample from the fixed 7,008-identifier
+subset and reports published baselines separately from matched reruns.
+
+\paragraph{External validity.}
+Replication on the same sample measures reproducibility. An independent
+assessment of generalization requires additional sequences excluded
+from development. The two prefix lengths for each identifier are paired
+observations and cannot be treated as independent trials.
+% Insert an audited all-identifier results section here only after the final run.
+\clearpage
+\section{Limitations and conclusion}
+\paragraph{Contribution of ambiguous prefixes.}
+Applying the counting argument of Section~\ref{ambiguitybound}
+to the 7,008 evaluation identifiers yields the bounds in Table~\ref{tab:collisions}.
+A conflict is a distinct input with at least two observed continuations
+at the specified horizon. A group of size $r$ with a most common
+continuation occurring $s$ times forces $r-s$ misses for any fixed
+answer. The sum of these losses can exceed the number of conflicts.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Minimum errors imposed by identical prefixes and observed errors of 10E on the 7,008-identifier subset.}\label{tab:collisions}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Input & Horizon & Distinct inputs & Conflicts & Forced misses & 10E misses\\
+\midrule
+15 & 1  & 6,849 & 21  & 22  & 2,022\\
+15 & 10 & 6,849 & 104 & 120 & 3,466\\
+25 & 1  & 6,968 & 6   & 6   & 1,934\\
+25 & 10 & 6,968 & 19  & 22  & 3,141\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For example, with 25 inputs, even a lookup table built after seeing all
+targets would miss 22 blocks. The historical policy misses 3,141, a
+gap of 3,119. That difference gives no estimate of achievable gains on
+unseen sequences. It does show why identical inputs alone cannot explain
+most errors. The calculation uses only the archived forecasts and
+reference terms. The companion script \code{check\_archive.py}
+checks the snapshot digest and recomputes both columns of misses.
+
+\paragraph{Choice of representation.}
+For a prediction task, equality of all future scalar observations is a
+sufficient equivalence criterion. For a question about the number of
+paths reaching a given label, a reduction must preserve the corresponding
+readout as well. For a question about an edge edit, it must also specify
+the image of that edit. The two counts $8$ and $9$ in
+Section~\ref{reduction} demonstrate the consequence of changing the
+question after merging the states.
+
+\paragraph{Scope of the guarantees.}
+The mathematical model permits unbounded integer counts. The interpreter imposes finite resource limits. The matrix witness establishes equivalence to a proposed recurrence. It cannot establish the historical origin or minimal topology of a graph. The finite search theorem requires a specified builder and full enumeration. Its strongest consequence is conditional on the presence of a valid source. Proposition~\ref{unrestricted} precludes the same guarantee for all programs given only a finite prefix.
+
+The OEIS experiments assess the graph module and subsequent hybrid policies on a dataset used during development. A stronger predictive study would require a fresh collection, matched compute budgets and independently rerun baselines. In particular, the results give no basis for a claim that the formalization improved the accuracy of the old selector. Its practical value lies in reporting exactly which conclusions follow from the program, the chosen family and the data.
+
+\paragraph{Reproducibility and disclosure.}
+The companion archive includes the source manuscript, vector figures,
+executable examples, the original Lean development with its saved
+verification log and the historical experiment records described in
+Appendix~\ref{examples}. The new algebraic derivations and examples
+outside Table~\ref{obligations} are not additional Lean theorems.
+AI assistance was used for software development, proof construction,
+experimental analysis, drafting and figure preparation. This preprint
+has not undergone peer review.
+
+\clearpage
+\input{appendices}
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{24}
+\bibitem{oeis} OEIS Foundation Inc. \emph{The On-Line Encyclopedia of Integer Sequences}. \url{https://oeis.org/}. Example entry \href{https://oeis.org/A000493}{A000493}.
+\bibitem{ferrari} L. Ferrari, E. Pergola, R. Pinzani, and S. Rinaldi. Jumping succession rules and their generating functions. \emph{Discrete Mathematics} 271, 29--50 (2003). \href{https://doi.org/10.1016/S0012-365X(02)00868-3}{doi:10.1016/S0012-365X(02)00868-3}.
+\bibitem{bilotta} S. Bilotta, E. Pergola, R. Pinzani, and S. Rinaldi. Recurrence relations versus succession rules (2013). \href{https://arxiv.org/abs/1301.2967}{arXiv:1301.2967}.
+\bibitem{kiefer} S. Kiefer. Notes on equivalence and minimization of weighted automata (2020). \href{https://arxiv.org/abs/2009.01217}{arXiv:2009.01217}.
+\bibitem{mitchell} T. M. Mitchell. Generalization as search. \emph{Artificial Intelligence} 18(2), 203--226 (1982). \href{https://doi.org/10.1016/0004-3702(82)90040-6}{doi:10.1016/0004-3702(82)90040-6}.
+\bibitem{sygus} R. Alur, R. Bodik, G. Juniwal, M. M. K. Martin, M. Raghothaman, S. A. Seshia, R. Singh, A. Solar-Lezama, E. Torlak, and A. Udupa. \href{https://www.cis.upenn.edu/~alur/SyGuS13.pdf}{Syntax-guided synthesis}. \emph{FMCAD}, 2013. \href{https://doi.org/10.1109/FMCAD.2013.6679385}{doi:10.1109/FMCAD.2013.6679385}.
+\bibitem{gauthier} T. Gauthier and J. Urban. Learning program synthesis for integer sequences from scratch (2022). \href{https://arxiv.org/abs/2202.11908}{arXiv:2202.11908}.
+\bibitem{induction} T. Gauthier, C. E. Brown, M. Janota, and J. Urban. A mathematical benchmark for inductive theorem provers (2023). \href{https://arxiv.org/abs/2304.02986}{arXiv:2304.02986}.
+\bibitem{dascoli} S. D'Ascoli, P.-A. Kamienny, G. Lample, and F. Charton. Deep symbolic regression for recurrence prediction. \emph{ICML}, PMLR 162, 4520--4536 (2022). \href{https://proceedings.mlr.press/v162/d-ascoli22a.html}{Paper}.
+\bibitem{gec} B. Gec, S. D\v{z}eroski, and L. Todorovski. Discovery of exact equations for integer sequences. \emph{Mathematics} 12(23), 3745 (2024). \href{https://doi.org/10.3390/math12233745}{doi:10.3390/math12233745}.
+\bibitem{riordan} L. W. Shapiro, S. Getu, W.-J. Woan, and L. C. Woodson. The Riordan group. \emph{Discrete Applied Mathematics} 34, 229--239 (1991).
+\bibitem{flajolet} P. Flajolet. Combinatorial aspects of continued fractions. \emph{Discrete Mathematics} 32, 125--161 (1980). \href{https://doi.org/10.1016/0012-365X(80)90050-3}{Paper}.
+\bibitem{lean} L. de Moura and S. Ullrich. The Lean 4 theorem prover and programming language. \emph{CADE 28}, 625--635 (2021). \href{https://publikationen.bibliothek.kit.edu/1000142109}{Record}.
+\bibitem{massey} J. L. Massey. Shift-register synthesis and BCH decoding. \emph{IEEE Transactions on Information Theory} 15(1), 122--127 (1969). \href{https://www.isiweb.ee.ethz.ch/archive/massey_pub/pdf/BI411.pdf}{Paper}.
+\bibitem{oeis059366} OEIS Foundation Inc. A059366. \url{https://oeis.org/A059366}. Internal entry and b-file consulted for the matching-cycle case study.
+\bibitem{giraudo} S. Giraudo. Colored operads, series on colored operads, and combinatorial generating systems. \emph{Discrete Mathematics} 342(6), 1624--1657 (2019). \href{https://doi.org/10.1016/j.disc.2019.02.008}{doi:10.1016/j.disc.2019.02.008}.
+\bibitem{oeis052179} OEIS Foundation Inc. A052179. \url{https://oeis.org/A052179}. Weighted walk triangle.
+\bibitem{oeis005572} OEIS Foundation Inc. A005572. \url{https://oeis.org/A005572}. Return moments; see also the inverse-polynomial triangle \href{https://oeis.org/A159764}{A159764}.
+\bibitem{oeis116469} OEIS Foundation Inc. A116469. \url{https://oeis.org/A116469}. Rectangular-grid spanning trees.
+\bibitem{oeis001353} OEIS Foundation Inc. A001353. \url{https://oeis.org/A001353}. Ladder spanning-tree numbers with the indicated index shift.
+\bibitem{kreweras} G. Kreweras. Complexit\'e et circuits Eul\'eriens dans les sommes tensorielles de graphes. \emph{Journal of Combinatorial Theory, Series B} 24, 202--212 (1978). \href{https://doi.org/10.1016/0095-8956(78)90021-7}{doi:10.1016/0095-8956(78)90021-7}.
+\bibitem{ciglerkrattenthaler} J. Cigler and C. Krattenthaler. Hankel determinants of linear combinations of moments of orthogonal polynomials. \href{https://homepage.univie.ac.at/johann.cigler/preprints/cigldet2.pdf}{Preprint}.
+\bibitem{oeis049060} OEIS Foundation Inc. A049060. \url{https://oeis.org/A049060}. Multiplicative signed divisor sum.
+\bibitem{oeis-lattice} OEIS Foundation Inc. Related entries: \href{https://oeis.org/A000203}{A000203}, \href{https://oeis.org/A001001}{A001001}, \href{https://oeis.org/A160870}{A160870}, \href{https://oeis.org/A399972}{A399972}, and \href{https://oeis.org/A400379}{A400379}. Sublattice and commuting-action enumeration.
+\end{thebibliography}
+\input{discovery_cases}
+\end{document}

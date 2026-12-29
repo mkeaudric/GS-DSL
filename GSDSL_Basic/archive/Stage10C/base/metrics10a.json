@@ -1,0 +1,54 @@
+{
+  "train_ids": 2720,
+  "eval_ids": 7008,
+  "excluded_alias_ids": 272,
+  "results_sha256": "0c637632fac3a720556034267fecaa86c7f1f0f6e6aedf49a0067eae241dc90f",
+  "all_9F": {
+    "15": {
+      "next1": 4614,
+      "oracle1": 5291,
+      "next10": 3211,
+      "oracle10": 3674
+    },
+    "25": {
+      "next1": 4682,
+      "oracle1": 4868,
+      "next10": 3873,
+      "oracle10": 4099
+    }
+  },
+  "held_out_from_ranker": {
+    "15": {
+      "answered": 4200,
+      "changed": 79,
+      "next1_9F": 3158,
+      "next1_10A": 3201,
+      "next1_oracle": 3631,
+      "next1_gain": 48,
+      "next1_loss": 5,
+      "next10_9F": 2232,
+      "next10_10A": 2258,
+      "next10_oracle": 2530,
+      "next10_gain": 28,
+      "next10_loss": 2,
+      "next1_delta_pp": 0.6135844748858448,
+      "next10_delta_pp": 0.3710045662100457
+    },
+    "25": {
+      "answered": 3732,
+      "changed": 35,
+      "next1_9F": 3227,
+      "next1_10A": 3254,
+      "next1_oracle": 3355,
+      "next1_gain": 27,
+      "next1_loss": 0,
+      "next10_9F": 2699,
+      "next10_10A": 2720,
+      "next10_oracle": 2845,
+      "next10_gain": 21,
+      "next10_loss": 0,
+      "next1_delta_pp": 0.3852739726027397,
+      "next10_delta_pp": 0.2996575342465753
+    }
+  }
+}

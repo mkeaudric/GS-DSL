@@ -1,0 +1,11 @@
+\begin{tikzpicture}[gs]
+\node[st] (u) at (0,0) {$U$};\node[st] (v) at (2.25,0) {$V$};
+\draw[->] (-1,0)--(u);
+\path[->] (u) edge[loop above] (u) (v) edge[loop above] (v)
+ (u) edge[bend left=25] (v) (v) edge[bend left=25] (u);
+\draw[->] (3.9,0)--node[above] {$U,V\mapsto W$} (6.8,0);
+\node[st] (w) at (8.8,0) {$W$};
+\draw[->] (7.8,0)--(w); \path[->] (w) edge[loop above] node[right=3pt] {$2$} (w);
+\node at (1.1,-1.05) {(a) $a_n=u_n+v_n$};
+\node at (8.8,-1.05) {(b) $a_n=w_n$};
+\end{tikzpicture}

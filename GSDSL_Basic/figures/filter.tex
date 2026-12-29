@@ -1,0 +1,11 @@
+\begin{tikzpicture}[gs]
+\node[st] (w) at (0,0) {$W$}; \node[st] (s) at (4.6,0) {$S$}; \node[st] (m) at (9.6,0) {$M$};
+\draw[->] (-1.15,0)--(w);
+\path[->] (w) edge[loop above] node[above] {hold} (w)
+ (s) edge[loop above] node[above] {composite} (s)
+ (m) edge[loop above] node[above] {power update} (m)
+ (w) edge node[above] {start at $x+1$} (s)
+ (s) edge node[above] {prime} (m)
+ (m) edge[bend left=22] node[below] {reject and advance} (s);
+\draw[->] (m.south) .. controls (9.6,-2.7) and (0,-2.7) .. node[below] {accept} (w.south);
+\end{tikzpicture}

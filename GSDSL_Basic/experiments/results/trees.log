@@ -1,0 +1,4 @@
+2 90 {'linear': 21, 'picked': 100, 'issued': 100, 'oracle': 100, 'cap': 5}
+3 99 {'linear': 10, 'picked': 100, 'issued': 100, 'oracle': 100, 'cap': 0}
+4 100 {'linear': 2, 'picked': 100, 'issued': 100, 'oracle': 100, 'cap': 3}
+5 100 {'linear': 0, 'picked': 0, 'issued': 0, 'oracle': 0, 'cap': 9}

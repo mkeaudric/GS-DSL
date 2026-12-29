@@ -1,0 +1,93 @@
+{
+  "parity": {
+    "template": "state A(r0,r1)\nstate B(r0,r1)\nstart 1 as A(1,0)\nat A: emit A(add(r0,@inc@),add(r1,1)) weight 1 after 1 when 1\nat A: emit B(r0,r1) weight add(@bias@,r0) after 1 when eq(mod(r1,2),0)\nat B: emit A(add(r0,1),r1) weight @mult@ after 1 when 1\nobserve A: 1\nobserve B: 1\n",
+    "domains": {
+      "inc": [
+        1,
+        2,
+        3
+      ],
+      "bias": [
+        0,
+        1,
+        2
+      ],
+      "mult": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  "delay": {
+    "template": "state A(r0,r1)\nstate B(r0,r1)\nstart 1 as A(1,0)\nat A: emit A(add(r0,@inc@),add(r1,1)) weight 1 after 1 when 1\nat A: emit B(r0,r1) weight add(@bias@,r0) after @wait@ when eq(mod(r1,2),0)\nat B: emit A(add(r0,1),r1) weight @mult@ after 1 when 1\nobserve A: 1\nobserve B: 1\n",
+    "domains": {
+      "inc": [
+        1,
+        2,
+        3
+      ],
+      "bias": [
+        0,
+        1,
+        2
+      ],
+      "mult": [
+        1,
+        2,
+        3
+      ],
+      "wait": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  "range": {
+    "template": "state A(x)\nstart 1 as A(1)\nat A: for j in range(@lo@,mod(x,3)+@hi@): emit A(j) weight @mul@ after @delay@ when -1*eq(mod(j+level,2),0)\nobserve A: x-level\n",
+    "domains": {
+      "delay": [
+        1,
+        2,
+        3
+      ],
+      "hi": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "lo": [
+        -1,
+        0,
+        1
+      ],
+      "mul": [
+        1,
+        2
+      ]
+    }
+  },
+  "hidden": {
+    "template": "state A()\nstate B()\nstart 1 as A()\nat A: emit A() weight 1 after 1 when 1\nat A: emit B() weight @m@ after @d@ when eq(level,@j@)\nat B: emit B() weight 1 after 1 when 1\nobserve A: 1\nobserve B: 1\n",
+    "domains": {
+      "d": [
+        1,
+        2,
+        3
+      ],
+      "j": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "m": [
+        1,
+        2
+      ]
+    }
+  }
+}

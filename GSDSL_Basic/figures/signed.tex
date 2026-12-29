@@ -1,0 +1,15 @@
+\begin{tikzpicture}[gs]
+\node[st] (a) at (0,0) {$0$}; \node[st] (b) at (2.7,0) {$1$};
+\path[->] (a) edge[bend left=31] node[above] {$-1$} (b)
+ (b) edge[bend left=31] node[below] {$+1$} (a)
+ (b) edge[loop right] node[right] {$+1$} (b);
+\foreach \y/\p/\q/\sign in {1/p/r/+,-1/n/s/-}{
+ \node[st] (\p) at (7,\y) {$0^{\sign}$};
+ \node[st] (\q) at (10,\y) {$1^{\sign}$};
+ \path[->] (\q) edge (\p) (\q) edge[loop right] (\q);
+}
+\draw[->] (p)--(s); \draw[->,preaction={draw=white,line width=2.8pt,-}] (n)--(r);
+\draw[->] (7,1.95)--(p);\draw[->] (10,1.95)--(r);
+\node at (1.6,-1.97) {(a) Signed transition $A$};
+\node at (8.55,-1.97) {(b) Nonnegative realization $B$};
+\end{tikzpicture}

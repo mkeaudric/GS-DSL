@@ -1,0 +1,4 @@
+{
+  "template": "state A(r0,r1)\nstate B(r0,r1)\nstart 1 as A(1,0)\nat A: emit A(add(r0,@inc@),add(r1,1)) weight 1 after 1 when 1\nat A: emit B(r0,r1) weight add(@bias@,r0) after 1 when eq(mod(r1,2),0)\nat B: emit A(add(r0,1),r1) weight @mult@ after 1 when 1\nobserve A: 1\nobserve B: 1\n",
+  "domains": {"inc": [1,2,3], "bias": [0,1,2], "mult": [1,2,3]}
+}

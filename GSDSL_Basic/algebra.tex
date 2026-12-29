@@ -1,0 +1,313 @@
+\section{Equivalence, reduction and graph edits}\label{reduction}
+The projection theorem addresses a proposed recurrence and a proposed
+graph. We next ask how to compare two graphs when neither comes with a
+recurrence. The results in this section are mathematical derivations for
+the stated fragments. Table~\ref{obligations} identifies the separate
+claims checked in Lean.
+
+\subsection{Removing constant delays}
+Let $B_j$ count edges of delay $j$ in a $k$-state graph with constant
+weights, no registers, and no time-dependent guards. Write $\Delta\geq1$
+for a delay bound, $v_0=u$ for the seed, $v_i=0$ for $i<0$ and
+$w$ for the observation. Incoming paths give
+\[
+ v_n=\sum_{j=1}^{\Delta}v_{n-j}B_j\quad(n>0),\qquad
+ A(z)=u\left(I-\sum_{j=1}^{\Delta}z^j B_j\right)^{-1}w.
+\]
+The matrix series is invertible because its constant term is $I$.
+A second construction keeps the last $\Delta$ rows in a single row
+$V_n=(v_n,v_{n-1},\ldots,v_{n-\Delta+1})$. The first block column of its
+transition is $(B_1^\top,\ldots,B_\Delta^\top)^\top$. The superdiagonal
+blocks are $I_k$ and all remaining blocks are zero. Thus dimension
+$k\Delta$ suffices. For the one-state Fibonacci program this operation
+recovers the two-dimensional transition of Figure~\ref{fig:fibonacci}.
+
+\begin{proposition}[Finite test under a dimension bound]\label{dimension}
+Two sequences with homogeneous linear representations over $\mathbb Q$
+of dimensions at most $d$ and $e$ agree at every index if they agree at
+indices $0,\ldots,d+e-1$.
+\end{proposition}
+\begin{proof}
+Use the direct sum of the transition matrices, the concatenated initial
+row and the stacked observation with its second component negated. This
+realizes the difference. By Cayley--Hamilton the difference obeys a
+monic recurrence of order at most $d+e$ from index zero. Its initial
+values vanish, and induction finishes the proof.
+\end{proof}
+
+It follows that a candidate of order $e$ is determined as an output
+sequence once it fits $D+e$ terms of a source known to admit a lift of
+dimension at most $D$. The source assumption is essential. A small
+recurrence that fits many terms gives no upper bound on the source
+dimension. With a common bound $D$ one can also recover a minimum order
+over $\mathbb Q$ by solving increasing orders against $2D$ terms. A
+valid order at most $D$ exists, and any fitted recurrence of such an
+order is correct by the proposition. The zero series may be treated as
+order zero. For an integral lift the minimal monic annihilator over
+$\mathbb Q$ divides its characteristic polynomial by division with
+remainder. Gauss's lemma gives integral coefficients.
+
+\subsection{Hankel rank and nonnegative realizations}
+For $a_n=uB^nw$ define $H_{ij}=a_{i+j}$. Its factorization
+$H_{ij}=(uB^i)(B^jw)$ bounds its rank by the representation dimension.
+If $r$ is the minimal order from index zero, every column after the
+first $r$ is a combination of earlier columns. Those first $r$ columns
+are independent, since a dependence would give a shorter recurrence.
+Their restrictions to the first $r$ rows are still independent. Any
+combination vanishing there follows the same order-$r$ recurrence down
+the rows and vanishes everywhere. Thus $H_{0:r,0:r}$ is invertible for
+$r>0$ and the companion coefficients solve
+\[
+ H_{0:r,0:r}c=(a_r,\ldots,a_{2r-1})^\top .
+\]
+This minimum concerns linear representations over a field. Signs and
+rational coordinates can invalidate a literal population interpretation.
+
+\paragraph{Merging states while preserving counts.}
+Group states by their observation and then repeatedly split a group when
+two members have different total outgoing weights into a current block.
+The process terminates since every strict split increases the number of
+blocks. For the final membership matrix $L$, the quotient $C$ and
+block observation $\bar w$ satisfy $BL=LC$ and $w=L\bar w$.
+It follows that $uB^nw=(uL)C^n\bar w$. All quotient counts remain
+nonnegative integers. This procedure computes the coarsest stable
+refinement of the observation partition. It need not find the smallest
+possible nonnegative realization.
+
+\graphpic{quotient}{Equitable quotient of a two-state graph. Both observations equal $2^n$. The transition of the quotient has multiplicity two.}
+
+\paragraph{An exhaustive bounded decision.}
+Suppose seeds, edge weights \emph{and readout} must all be nonnegative
+integers. For a nonzero series and a proposed $k$-state unit-delay
+realization, delete states and edges on no positive seed-to-readout path.
+Every retained edge can occur in a walk of length at most $2k-1$ by
+using a simple access path, the edge and a simple exit path. Its weight
+is at most the contribution of that walk, hence at most
+$M=\max_{0\leq i<2k} a_i$. The same bound holds for positive retained
+seeds and readouts. Padding by isolated zero states is harmless. Testing
+at most $(M+1)^{k^2+2k}$ arrays against a known finite linear target
+therefore decides existence for that bound using Proposition~\ref{dimension}.
+For the zero series, a zero readout suffices. Signed cancellation removes
+the argument bounding an individual edge by a total.
+
+\subsection{Sensitivity to a single edge modification}\label{edit}
+For the two graphs of Figure~\ref{fig:quotient}, increase the multiplicity
+of $U\to U$ and of $W\to W$ by one in their respective graphs. The first
+population on the left moves from $(1,0)$ to $(2,1)$ and then $(5,3)$.
+Its trace starts $1,3,8$. The quotient gives $1,3,9$. The edit changed
+the total outgoing weight of just one member of the old block.
+
+A generating-function identity detects this effect without expanding
+all levels. Write $R=(I-zB)^{-1}$ and edit entry $(i,j)$ by $c$.
+Set $A=uRw$, $U=(uR)_i(Rw)_j$ and $H=R_{ji}$. The edited series is
+\begin{equation}\label{editformula}
+ A_c=A+\frac{czU}{1-czH}.
+\end{equation}
+Indeed, an edited path with $m\geq1$ distinguished traversals has an
+initial path to $i$, $m-1$ intervening paths from $j$ back to $i$,
+and a final path from $j$ to the readout. Its total contribution is
+$(cz)^m U H^{m-1}$. Summing gives~\eqref{editformula}. Two marked graphs
+agree for every formal edit if their $A,U$ agree and either $U=0$
+or their $H$ agree. Necessity follows by comparing the constant, first
+and second coefficients in $c$ over the integral domain $\mathbb Q[[z]]$.
+Sufficiency follows by substitution. This criterion concerns a designated
+edge, a stronger question than equality of the unedited traces.
+
+\subsection{Affine registers and polynomial observations}
+A register need not destroy finite-dimensionality. Suppose each
+production has constant weight and delay, no binder, an unconditional
+guard, and an affine update in time and current registers. At state $s$
+with $r_s$ registers, sum each monomial of total degree at most $p$
+in $(t,x_1,\ldots,x_{r_s})$ over arriving tokens, with multiplicity.
+Include the constant monomial to retain population size. If the
+observation has degree at most $p$, it is a linear functional of these
+moments.
+\begin{proposition}[Moment lift]\label{moments}
+Under these hypotheses a homogeneous time-independent lift has dimension
+at most $\Delta\sum_s\binom{r_s+1+p}{p}$.
+\end{proposition}
+\begin{proof}
+Substituting $(t+\delta,U(t,x))$ into a target monomial produces a
+polynomial of degree at most $p$ in the source variables. Multiplying
+by the constant weight and collecting coefficients gives a linear
+map of moments for this edge. Sum maps by delay, then use the history
+construction above. Counting the source monomials gives the bound.
+\end{proof}
+For example the single-register clock $x\gets x+1$ with $x_0=1$ and
+readout $x^2$ admits the smaller basis $(1,x,x^2)$ because time is unused.
+The update sends it to $(1,1+x,1+2x+x^2)$. This gives another realization
+of the sum-of-odds example. In contrast, weighting each child by $x+1$
+can increase the degree needed at every step. The factorial graph is
+outside the hypotheses. An unrestricted equality check cannot be
+inferred from this lift.
+
+\section{Operations on graphs and generating functions}\label{calculus}
+We distinguish a construction on populations from a transformation of
+the observed sequence. Equal scalar answers do not guarantee that two
+constructions admit the same operations on their internal states.
+
+\subsection{Parallel composition and convolution}
+Write $f_n=uB^nw$ and $g_n=vC^ns$. For an affine sum
+$\lambda f_n+\mu g_n+c$ use a disjoint union with renamed states,
+scale the observations, and add a constant clock for $c$. Negative
+coefficients in the readout require no negative child counts.
+
+For pointwise multiplication, use paired states with seed $u\otimes v$,
+transition $B\otimes C$ and observation $w\otimes s$. The identity
+$(B\otimes C)^n=B^n\otimes C^n$ proves that the output is $f_ng_n$.
+The graph compiler also pairs registers and conjoins guards in the
+range-free, unit-delay case. A pair of delayed edges need not arrive at
+the same level. Synchronization or a delay lift is needed first.
+
+For the Cauchy product $a_n=\sum_{j=0}^n f_jg_{n-j}$ a unit-delay
+construction with row convention is
+\[
+ \tilde u=(u,0),\qquad
+ \tilde B=\begin{pmatrix}B&w v C\\0&C\end{pmatrix},
+ \qquad
+ \tilde w=\binom{w(vs)}{s}.
+\]
+The first block gives $f_ng_0$. The second contributes $\sum_{j<n}uB^jw vC^{n-j}s$. With nonnegative
+populations, the displayed construction requires nonnegative launch
+weights, guaranteed here by $w\geq0$. Its second readout may be signed.
+For $f_n=g_n=n+1$ the pointwise product is $(n+1)^2$ whereas the Cauchy
+product is $\binom{n+3}3$. The latter is the meaning of \code{transform
+square}. In particular their third terms are 9 and 10.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\textbf{Interleaving.}\enspace
+For $q$ phases define $a_{qk+j}=f^{(j)}_k$ with $0\le j<q$. A graph
+compiler can multiply edge delays by $q$, defer the seed of phase $j$
+to time $j$, and replace its local clock by $\lfloor(t-j)/q\rfloor$ on
+active levels. A seed at level zero can initialize a later phase via
+a zero-readout state. In this two-phase example the even subsequence is
+$2^k$ and the odd subsequence is $3^k$.
+\gsfile{interleave}
+The mixed trace begins $1,1,2,3,4,9,8,27$. Stride two extracts the even
+phase. It gives no information about the missing odd phase by itself.
+\end{minipage}
+
+\subsection{Generating functions as executable views}
+Let $A(z)=\sum_{n\geq0}a_nz^n$. The identities in Table~\ref{tab:transforms} hold in the ring of formal power series. Coefficients are computed in increasing order
+and truncated at the requested length.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Generating functions and coefficient rules for the implemented sequence transformations.}\label{tab:transforms}
+\begin{tabular}{@{}lll@{}}
+\toprule
+View & Resulting series & Coefficient rule or restriction\\
+\midrule
+\code{sum} & $A(z)/(1-z)$ & $\sum_{j=0}^n a_j$\\
+\code{difference} & $(1-z)A(z)$ & $a_n-a_{n-1}$, $a_{-1}=0$\\
+\code{binomial:$c$} & $\frac{1}{1-cz}A(\frac z{1-cz})$ & $\sum_{j=0}^n\binom nj c^{n-j}a_j$\\
+\code{jump:$d$} & $A(z+z^d)$ & $d=2,3$\\
+\code{square} & $A(z)^2$ & Cauchy self-product\\
+\code{euler} & $\prod_{j\geq1}(1-z^j)^{-a_j}$ & $a_0=1$ is a sentinel\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The displayed binomial family is mathematical. The parser exposes
+$c\in\{-1,1,2\}$. It need not expose every inverse as a single name.
+For a stride $s$ on a linear representation, replace $B$ by $B^s$
+before applying any transforms. An outer stride on a nested view acts
+on the inner view's \emph{output}.
+
+\graphpic{views}{Inversion and evaluation of a partial-sum transformation. First differences of the observed squares determine a linear rule (top). Summation of its first six outputs gives the extended sequence (bottom).}
+
+For the square sequence one can instead start at $(x,d)=(1,3)$ and
+step to $(x+d,d+2)$. Induction gives $x=(n+1)^2$ and $d=2n+3$.
+The view, the register program and the polynomial readout of
+Proposition~\ref{moments} differ in which information is stored.
+
+\subsection{Normal forms for transform paths}
+For $f(0)=0$, let $R(g,f)[A]=g\,A(f)$, with $g(0)\neq0$.
+These operators have the usual Riordan composition law \cite{riordan}.
+Substituting once proves
+\[
+ R(g,f)R(h,k)=R\bigl(g\,h(f),k(f)\bigr).
+\]
+Two such operators coincide on all input series exactly when both
+components agree. Apply them to $1$ to recover $g$ and to $z$ to
+recover $gf$. Cancellation recovers $f$. A normalized rational
+numerator and denominator for each component therefore give a key for
+a whole linear block. The implementation clears denominators, removes
+polynomial and integer common factors and fixes the denominator sign.
+
+\paragraph{Noncommutativity of transformations.}
+Let $S$ denote summation and $B_1$ the binomial transform. On the constant
+sequence of ones, $S B_1$ yields $2^{n+1}-1$ whereas $B_1 S$ yields
+$(n+2)2^n/2$. The outputs begin $1,3,7,15$ and $1,3,8,20$.
+The first source line after the stride is the outer operator.
+\begin{center}
+\begin{minipage}[t]{.46\linewidth}\gsfile{order_a}\end{minipage}\hfill
+\begin{minipage}[t]{.46\linewidth}\gsfile{order_b}\end{minipage}
+\end{center}
+Conversely $B_1 B_{-1}$ and $S\,\mathrm{difference}$ both reduce to
+the identity. Treating Euler and formal squaring as ordered barriers
+permits independent normalization of the intervening linear blocks.
+Identical keys suffice for equality on the common domain. Different
+keys need not prove inequivalence of mixed paths.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Transform enumerations before and after normalization, by maximum composition depth.}\label{tab:counts}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Maximum depth & 1 & 2 & 3 & 4\\
+\midrule
+Nonempty transform strings & 9 & 90 & 819 & 7,380\\
+Retained nonidentity representatives & 9 & 82 & 681 & 5,580\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These cumulative counts come from the nine named transforms. The
+identity is available separately. As illustrated in Table~\ref{tab:counts}, merging equal operators can reduce
+the number of paths without reducing the number of expensive fits if
+latent prefixes are already cached.
+
+\subsection{Recovering a hidden series}
+The difference view in Figure~\ref{fig:views} is only one example.
+The jump transform has a lower triangular coefficient matrix
+$J_{nk}=[z^n](z+z^d)^k$ with diagonal one, so forward substitution
+recovers the latent coefficients exactly. For $Y=A^2$ and a chosen
+positive integer $a_0=\sqrt{y_0}$, an inverse step is
+\[
+ a_n=\frac{y_n-\sum_{j=1}^{n-1}a_ja_{n-j}}{2a_0},\qquad n>0.
+\]
+A nonintegral step rejects that proposal. The positive-root convention
+and nonzero constant are restrictions of this search.
+
+For the Euler view $Y=\prod_{j\geq1}(1-z^j)^{-a_j}$, a logarithmic
+derivative gives $zY'/Y=\sum_{n\geq1} b_n z^n$ with
+$b_n=\sum_{j\mid n}j a_j$. Thus for $n\geq1$,
+\[
+ b_n=ny_n-\sum_{j=1}^{n-1} b_j y_{n-j},\qquad
+ a_n=\frac{b_n-\sum_{j\mid n,\,j<n}j a_j}{n}.
+\]
+For $y=(1,1,2,2,3,4,\ldots)$ this gives $b_1,\ldots,b_5=1,3,1,3,6$
+and $a_1,\ldots,a_5=1,1,0,0,1$. Inferring the observed exponents
+is an exact calculation. Extrapolating unobserved exponents is a model
+choice, illustrated in Section~\ref{native}.
+
+\subsection{Recovering weighted paths from moments}
+
+\graphpic{paths}{Weighted height graph and the two paths returning to height zero in two steps. Horizontal steps have weight $\alpha_h$, rises have weight one, and descents from height $h$ have weight $\beta_h$.}
+
+Let $F_h$ count walks from height $h$ to itself that never go below it.
+An initial flat step or a first rise followed by an excursion and its
+matching descent yields the familiar continued fraction
+\cite{flajolet}
+\[
+ F_h=\frac{1}{1-\alpha_h z-\beta_{h+1}z^2F_{h+1}} .
+\]
+From a series beginning with one, read $\alpha_h=[z]F_h$ and
+$\beta_{h+1}=-[z^2](1/F_h)$. For nonzero $\beta_{h+1}$ the next series
+is $(1-\alpha_h z-1/F_h)/(\beta_{h+1}z^2)$. At least two coefficients
+of precision are spent per level. A zero coefficient hides the tail.
+Nonintegral or negative weights can invalidate the proposed population
+model. Setting every admissible weight to one gives the Motzkin sequence.
+\gsfile{motzkin}
+The first counts are $1,1,2,4,9,21$. Removing the horizontal edge and
+keeping only even return times recovers the Catalan path program.

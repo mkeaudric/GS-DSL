@@ -1,0 +1,8 @@
+{
+  "name": "cost_diverse",
+  "config": {
+    "alpha": 0.25,
+    "diversity": 0.65
+  },
+  "selection": "validation next10 then measured action seconds then calls"
+}

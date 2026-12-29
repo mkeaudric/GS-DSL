@@ -1,0 +1,46 @@
+{
+  "15": {
+    "hits1": 4986,
+    "hits10": 3542,
+    "block_first": 4821,
+    "subset": {
+      "1": {
+        "groups": 6849,
+        "conflicts": 21,
+        "ceiling": 6986
+      },
+      "10": {
+        "groups": 6849,
+        "conflicts": 104,
+        "ceiling": 6888
+      }
+    },
+    "full_block_bound": {
+      "groups": 9562,
+      "conflicts": 209,
+      "ceiling": 9681
+    }
+  },
+  "25": {
+    "hits1": 5074,
+    "hits10": 3867,
+    "block_first": 4891,
+    "subset": {
+      "1": {
+        "groups": 6968,
+        "conflicts": 6,
+        "ceiling": 7002
+      },
+      "10": {
+        "groups": 6968,
+        "conflicts": 19,
+        "ceiling": 6986
+      }
+    },
+    "full_block_bound": {
+      "groups": 9875,
+      "conflicts": 52,
+      "ceiling": 9933
+    }
+  }
+}

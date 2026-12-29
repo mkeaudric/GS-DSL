@@ -1,0 +1,20 @@
+{
+  "sha256": "77b1a4d202e1e3bd489fbc2b860be4b9b1c1d438e83094ebe1137d153fc0f98e",
+  "byte_identical": true,
+  "byte_count": 2089928,
+  "ids": 10000,
+  "first_id": "A000002",
+  "last_id": "A061478",
+  "min_terms": 38,
+  "max_terms": 192,
+  "max_digits_first35": 37,
+  "queries": 20000,
+  "zero_next1": {
+    "15": 427,
+    "25": 340
+  },
+  "zero_in_next10": {
+    "15": 941,
+    "25": 894
+  }
+}

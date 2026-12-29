@@ -1,0 +1,705 @@
+\clearpage
+\section{Graph-guided mathematical discovery: three case studies}
+\label{app:discovery}
+This supplementary appendix presents three investigations carried out using
+the Basic system, followed by exact mathematical analysis. The aim is to
+illustrate the passage from a recovered generative model to a structural
+interpretation, a refinement, or a connection between different mathematical
+objects. The three target identifiers were deliberately selected from
+historical Stage~10D results that exhibited structural candidates. They are
+therefore \emph{not} independent test cases, and their successes must not be
+added to the pending 10,000-identifier comparison.
+
+In each investigation the archived search engine received the first 25
+integers only, without the identifier, textual definition, or future terms.
+The Stage~10E selector retained the recovered model. The next ten terms were
+compared with the historical data before further mathematical analysis.
+Table~\ref{tab:discovery-summary} distinguishes the resulting catalogue
+models, native program generation, and independent mathematical extensions.
+The proofs are given in ordinary mathematics; no additional Lean verification
+is claimed.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Provenance and scope of the three selected discoveries. All comparisons
+are exact; the final column identifies the mathematical analysis following
+the search, not an automatic output of the engine.}
+\label{tab:discovery-summary}
+\begin{tabular}{@{}lp{30mm}cp{54mm}@{}}
+\toprule
+OEIS & Model family & Next 10 & Structural interpretation or extension \\
+\midrule
+A059366 & Affine triangle & 10/10 & Alternating matching cycles and bivariate cycle refinement \\
+A052179 & Row convolution & 10/10 & Block Hankel determinants and grid spanning trees \\
+A049060 & Prime-power product & 10/10 & Sublattices, generator orders, and commuting permutations \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A native program for the first model was emitted by the existing compiler; the other two
+were recovered by the engine but translated into executable DSL programs
+manually because the required native emitters are not implemented. Derived
+programs and proofs in this appendix are similarly human/AI-assisted
+mathematical post-processing. The objective is to establish correctness and
+illustrate the usefulness of graph-guided discovery, not to claim that Basic
+automatically constructs the theorems below. A lack of a matching result in
+the consulted OEIS entries or targeted searches does not establish global
+novelty or publication priority.
+
+\smallskip
+\noindent\textbf{Reproduction.}
+The companion source archive contains \path{case_studies/}, arranged by OEIS
+identifier. Each directory includes the exact DSL source, search and
+verification scripts, prediction and result records, and instructions for
+obtaining the historical data and relevant OEIS b-files. The code listings
+below reproduce those files verbatim, with visual wrapping of long lines.
+The original Basic runtime and archived search engine are unchanged.
+
+\clearpage
+\subsection{A059366: alternating matching cycles and a joint refinement}
+\label{app:disc-match}
+\subsubsection{Recovered triangular model and graph}
+The target is the row-major flattening of the triangle A059366
+\cite{oeis059366}. Its first rows are
+\[
+\begin{array}{c|rrrrr}
+ n\backslash k&0&1&2&3&4\\\hline
+ 0&1\\
+ 1&1&1\\
+ 2&3&2&3\\
+ 3&15&9&9&15\\
+ 4&105&60&54&60&105
+\end{array}
+\]
+The recorded catalogue result was
+\begin{quote}\small\ttfamily
+('tri', ('affine\_triangle', -1,2,-2,-1,0,2), 0, 'raw', ())
+\end{quote}
+with one matching stored trace. The native compiler produced the program
+in Listing~\ref{lst:disc1}. Rewriting its register multipliers as graph
+weights gives the directed edges
+\[
+\begin{aligned}
+(n,k)&\longrightarrow(n+1,k)   &&\text{weight }2(n-k)+1,\\
+(n,k)&\longrightarrow(n+1,k+1) &&\text{weight }2k+1.
+\end{aligned}
+\]
+The root is $(0,0)$ with multiplicity one. Thus the incoming weighted path
+sum $T(n,k)$ satisfies $T(0,0)=1$, is zero outside $0\le k\le n$, and obeys
+\begin{equation}
+T(n+1,k)=(2(n-k)+1)T(n,k)+(2k-1)T(n,k-1).
+\label{eq:disc1-recur}
+\end{equation}
+This recurrence and its closed form are already known
+\cite{oeis059366,giraudo}. In the native program, $z$ carries accumulated
+weight and the readout sums it when the timer $t$ is zero. The observation
+ticks $n(n+1)/2+k$ serialize the triangle without changing its weighted
+path sums.
+
+\lstinputlisting[style=discovery,caption={Native compiler output for A059366.},label={lst:disc1}]{case_studies/01_A059366/inferred.gs}
+
+\graphpic{disc_match}{The weighted growth graph and a matching configuration.
+The two line styles in the right panel distinguish the fixed and variable
+matchings, not the two independent component colors. Parallel edges are
+retained when the matchings agree.}
+
+\subsubsection{Alternating-cycle interpretation}
+Fix a perfect matching $F$ on $2n$ labelled vertices. For each perfect
+matching $M$ on those vertices form the multigraph $F\cup M$, retaining
+parallel edges if $F$ and $M$ share an edge. Each connected component is
+an alternating even cycle, including cycles of length two. Independently
+color every component red or blue, and let $k$ count the edges of $F$
+belonging to red components.
+
+\begin{theorem}\label{thm:disc1}
+The number of such colored configurations with parameter $k$ is $T(n,k)$,
+and
+\begin{equation}
+T(n,k)=\binom nk(2k-1)!!(2(n-k)-1)!!
+=\frac{n!}{2^n}\binom{2k}{k}\binom{2n-2k}{n-k}.
+\label{eq:disc1-count}
+\end{equation}
+Here $(-1)!!=1$.
+\end{theorem}
+\begin{proof}
+Choose the $k$ fixed edges belonging to red components. Their $2k$
+endpoints must be matched amongst themselves by $M$, as must the
+$2(n-k)$ other endpoints. Conversely any such pair of matchings determines
+an admissible coloring. The resulting product is the first expression;
+the double-factorial identity gives the second.
+
+The inferred graph also gives a reversible construction. Append one
+new fixed edge. If it is red, it can form a double-edge cycle (one
+possibility) or be spliced into any of the $k$ red edges of $M$ in either
+orientation ($2k$ possibilities). The analogous blue choices number
+$1+2(n-k)$. To invert a splice, delete the newly appended pair and restore
+the single edge of $M$ between its two former neighbors; for an isolated
+double edge simply delete that component. The colors of all surviving
+components are unchanged. This produces precisely the outgoing weights
+of \eqref{eq:disc1-recur} and proves the graph interpretation.
+\end{proof}
+
+\subsubsection{Bivariate cycle-count refinement}
+Let $P_{n,k}(u,v)$ assign a monomial $u^i v^j$ to a configuration having
+$i$ red cycles and $j$ blue cycles. Formation of a new component
+contributes a factor $u$ or $v$; insertion into a cycle leaves its cycle
+count unchanged. The refined graph has outgoing weights $v+2(n-k)$ and
+$u+2k$ to the same two destinations, so
+\begin{equation}
+P_{n+1,k}=(v+2(n-k))P_{n,k}+(u+2(k-1))P_{n,k-1}.
+\end{equation}
+
+\begin{theorem}\label{thm:disc1-poly}
+For $0\le k\le n$,
+\begin{equation}
+P_{n,k}(u,v)=\binom nk
+\prod_{h=0}^{k-1}(u+2h)\,
+\prod_{h=0}^{n-k-1}(v+2h).
+\label{eq:disc1-poly}
+\end{equation}
+In particular $P_{n,k}(1,1)=T(n,k)$. If $c(m,\ell)$ denotes an unsigned
+Stirling number of the first kind, then, for admissible $i,j$,
+\begin{equation}
+[u^i v^j]P_{n,k}=\binom nk 2^{n-i-j} c(k,i)c(n-k,j),
+\end{equation}
+with coefficients zero outside the admissible range. Moreover,
+\begin{equation}
+\sum_{k=0}^{n}P_{n,k}(u,v)=\prod_{h=0}^{n-1}(u+v+2h).
+\end{equation}
+\end{theorem}
+\begin{proof}
+On a fixed block of $m$ pairs, marking each alternating cycle by $x$
+gives a polynomial multiplied by $x+2m$ when another pair is inserted,
+by the reversible construction above. With initial value one its
+polynomial is $\prod_{h=0}^{m-1}(x+2h)$. Choosing the red subset separates
+the two independent matching polynomials, giving \eqref{eq:disc1-poly}.
+The Stirling coefficient formula is the expansion of each rising
+factorial. If $k$ is not tracked, each new component may be colored either
+color, contributing $u+v$ instead of $x$ in the same construction; this
+gives the row sum. Equivalently it is rising-factorial Vandermonde.
+\end{proof}
+For example, $P_{2,1}=2uv$, $P_{2,2}=u(u+2)$. At $u=v=1$ the total
+row sum is $2^n n!$, also a known identity.
+
+\subsubsection{Executable refinement}
+The two registers $i,j$ explicitly store the component counts. The
+four growth rules split each affine weight into creation (weight one)
+and insertion (weight twice the number of matching edges of its
+color). Listing~\ref{lst:disc1-ref} sums over the two counters to recover
+the original triangle. Listing~\ref{lst:disc1-coeff} changes only its
+observation rule to extract $[uv]P_{n,k}$; arbitrary fixed nonnegative
+$i,j$ can be selected analogously.
+\lstinputlisting[style=discovery,caption={Cycle-refined state graph, with an unfiltered observation.},label={lst:disc1-ref}]{case_studies/01_A059366/cycle_refined.gs}
+\lstinputlisting[style=discovery,caption={The same refinement with a joint coefficient readout.},label={lst:disc1-coeff}]{case_studies/01_A059366/cycle_refined_i1_j1.gs}
+
+\subsubsection{Verification and novelty}
+The native replay matched all 43 historical terms, including the ten
+withheld forecasts. The closed form matched all 1,326 b-file terms.
+Exhaustive enumeration for $0\le n\le6$ checked 50,363 colored
+configurations and their coefficients. The refined DSL matched 66
+flattened terms; 16 filters ($0\le i,j\le3$) checked 720 joint
+coefficient values against the closed form.
+
+The recurrence, closed form, discrete arcsine interpretation and row
+sum are known. The alternating matching-cycle interpretation and
+two-color refinement were not located in the consulted entry or
+targeted searches; their global priority is unestablished. The search
+supplied the affine rule; the proof and refinement were subsequent
+mathematical analysis.
+
+\clearpage
+\subsection{A052179: from weighted walks to grid spanning trees}
+\label{app:disc-hankel}
+\subsubsection{Recovered row-convolution graph}
+A052179 is a triangle associated with cubic-lattice walk enumeration
+\cite{oeis052179}. The search returned one matching trace with catalogue
+record
+\begin{quote}\small\ttfamily
+('columns', ('row\_convolution', 1,4,1,2), 0, 'raw', ())
+\end{quote}
+and correctly forecast the next ten values
+$245,24,1,42508,48286,28476,10318,2380,342,28$.
+With $T(0,0)=1$ and zero outside $0\le k\le n$, the graph has transitions
+from $(n,k)$ to $(n+1,k-1)$ (when $k\ge1$), $(n+1,k)$ and
+$(n+1,k+1)$ of weights $1,4,1$, respectively. It follows that
+\begin{equation}
+T(n+1,k)=T(n,k-1)+4T(n,k)+T(n,k+1).
+\label{eq:disc2-recur}
+\end{equation}
+The initial rows are $(1)$, $(4,1)$, $(17,8,1)$, $(76,50,12,1)$,
+with rows indexed from $n=0$.
+The one-dimensional weighted path interpretation and recurrence are
+known. Let $J$ be the symmetric infinite tridiagonal matrix indexed by
+nonnegative heights, with diagonal 4 and adjacent diagonals 1. Then
+$T(n,k)=(J^n)_{0k}$. The native compiler does not emit this catalogue
+family, so Listing~\ref{lst:disc2} is a manual translation, executed
+using the original interpreter. The timer serializes the rows as
+in the first study.
+\lstinputlisting[style=discovery,caption={Executable timed graph for A052179, manually translated from the recovered model.},label={lst:disc2}]{case_studies/02_A052179/A052179.gs}
+
+\graphpic{disc_hankel}{The transfer graph with weights $1,4,1$ (left), and
+the $3\times3$ primal grid with its four bounded dual faces (right).
+The grounded dual has the bounded-face adjacency graph $P_2\square P_2$;
+edges to the exterior, including parallel edges at boundary faces, are
+represented by their contribution to diagonal degree four.}
+
+\subsubsection{The block Hankel determinant}
+Let $a(n)=T(n,0)$, the return sequence A005572 \cite{oeis005572}.
+For $s\ge0$ define its $m\times m$ shifted Hankel matrix
+\[
+H_s(m)=(a(i+j+s))_{0\le i,j<m}.
+\]
+Write $P_\ell$ for the path graph on $\ell$ vertices, $A(G)$ for the
+adjacency matrix of $G$, $\tau(G)$ for its spanning-tree count, and
+$\square$ for the Cartesian product of graphs.
+
+\begin{theorem}\label{thm:disc-hankel}
+For integers $m,r\ge1$,
+\begin{equation}
+\boxed{\displaystyle
+\tau(P_{m+1}\square P_{r+1})=
+\det\big(I_r\otimes H_1(m)-A(P_r)\otimes H_0(m)\big).}
+\label{eq:disc2-block}
+\end{equation}
+Thus the walk triangle A052179 and its return moments A005572 generate
+the rectangular-grid spanning-tree array A116469 \cite{oeis116469}.
+\end{theorem}
+\begin{proof}
+Let $T_m$ consist of the first $m$ rows and columns of the walk triangle,
+and let $J_m$ be the leading $m\times m$ submatrix of $J$.
+The matrix $T_m$ is unit lower triangular, since reaching height $i$
+in $i$ steps requires all upward steps, each of weight one.
+By symmetry of $J$ and the support of its powers,
+\begin{align}
+H_0&=T_mT_m^{\mathsf T},&
+H_1&=T_mJ_mT_m^{\mathsf T}.
+\label{eq:disc2-factor}
+\end{align}
+Indeed the $(i,j)$ entries are respectively
+$e_0^{\mathsf T}J^{i+j}e_0$ and
+$e_0^{\mathsf T}J^{i+j+1}e_0$. Both rows of the corresponding
+factorization are supported in the first $m$ coordinates.
+Consequently the block matrix in \eqref{eq:disc2-block} is congruent,
+via $I_r\otimes T_m$, to
+\[
+B=I_r\otimes J_m-A(P_r)\otimes I_m .
+\]
+Since $\det T_m=1$, the congruence preserves determinant. Let
+$S=\operatorname{diag}(1,-1,1,-1,\ldots)$ be of size $m$.
+Conjugation by $I_r\otimes S$ reverses the positive adjacent entries
+of $J_m$ and leaves the other block adjacencies unchanged. Hence
+\[
+\det\big(4I_{mr}-A(P_r\square P_m)\big).
+\]
+The planar dual of the $(m+1)$-by-$(r+1)$ grid has $mr$ bounded square
+faces, of degree four including the parallel edges to its exterior
+vertex. Bounded-face adjacency is $P_r\square P_m$.
+Deleting the exterior row and column of the dual Laplacian yields
+precisely this grounded matrix. The matrix-tree theorem counts dual
+spanning trees by its determinant, and the complementary-edge bijection
+between primal and dual spanning trees gives the result.
+\end{proof}
+
+For instance, $m=r=2$ gives
+\[
+ H_0=\begin{pmatrix}1&4\\4&17\end{pmatrix},\qquad
+ H_1=\begin{pmatrix}4&17\\17&76\end{pmatrix}.
+\]
+The block determinant is
+\[
+\det\begin{pmatrix}
+4&17&-1&-4\\
+17&76&-4&-17\\
+-1&-4&4&17\\
+-4&-17&17&76
+\end{pmatrix}=192.
+\]
+Here $a(3)=4\cdot17+8=76$, as given by the recurrence and the
+consulted b-file. This corrects a transcription error in the earlier
+standalone case-study note (the verification code used the correct value).
+\subsubsection{Spectral and weighted extensions}
+The same factorization proves the polynomial identity
+\begin{align}
+&\det\big(I_r\otimes(H_1+zH_0)-A(P_r)\otimes H_0\big)\notag\\
+&\hspace{22mm}=\det\big((4+z)I_{mr}-A(P_r\square P_m)\big).
+\label{eq:disc2-z}
+\end{align}
+For a nonnegative integer $z$, this counts spanning trees after adding
+$z$ parallel edges from every bounded face to the exterior vertex of
+the dual graph. The unweighted grid case is $z=0$.
+
+If $U_j$ denotes the Chebyshev polynomial of the second kind,
+diagonalizing $A(P_r)$ with eigenvalues
+$2\cos(h\pi/(r+1))$ gives
+\begin{align}
+\tau(P_{m+1}\square P_{r+1})
+ &=\prod_{h=1}^{r}\det\left(H_1-2\cos\frac{h\pi}{r+1}H_0\right)\notag\\
+ &=\prod_{h=1}^r U_m\left(2-\cos\frac{h\pi}{r+1}\right).
+\end{align}
+The second equality follows from the tridiagonal determinant recurrence,
+which equals $U_m$ at half the diagonal argument. Equivalently the
+block determinant is $\det U_r(J_m/2)$, a smaller exact matrix
+evaluation used for the larger b-file verification. This product is
+equivalent to the previously known grid-tree spectral formula
+\cite{oeis116469,kreweras}, not a new enumeration of grid trees.
+In the special case $r=1$, $\det H_1(m)=U_m(2)=\text{A001353}(m+1)$
+\cite{oeis001353}.
+
+\subsubsection{Two-step shifted Hankel determinants}
+Put $d_m=U_m(2)$, so that $d_0=1$, $d_1=4$ and
+$d_m=4d_{m-1}-d_{m-2}$ for $m\ge2$.
+\begin{proposition}\label{prop:disc-shift2}
+For $m\ge0$,
+\begin{equation}
+\det H_2(m)=\sum_{j=0}^m d_j^2,
+\end{equation}
+where the empty determinant for $m=0$ is one.
+The ordinary generating function of these determinants is
+\begin{equation}
+\sum_{m\ge0}\det H_2(m)x^m
+=\frac{1+x}{(1-x)^2(1-14x+x^2)}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+For $m\ge1$, the moment factorization now gives
+$H_2=T_m(J^2)_{[m]}T_m^{\mathsf T}$, where $(J^2)_{[m]}$ is the
+leading principal submatrix of the infinite square, not $J_m^2$.
+There is precisely one boundary edge that can leave and return, so
+$(J^2)_{[m]}=J_m^2+ee^{\mathsf T}$ for the final unit vector $e$.
+The matrix determinant lemma and $\det J_m=d_m$ give
+\[
+\det H_2=d_m^2+\|\operatorname{adj}(J_m)e\|_2^2.
+\]
+The tridiagonal cofactor identity gives components
+$(\operatorname{adj}(J_m)e)_j=(-1)^{m-1-j}d_j$ for $0\le j<m$:
+expanding along the connecting chain yields the leading $j$-by-$j$
+principal determinant with that sign. This establishes the sum.
+The squared sequence $d_m^2$ has characteristic roots
+$1,(2+\sqrt3)^2,(2-\sqrt3)^2$, hence generating function
+$(1+x)/((1-x)(1-14x+x^2))$ by its initial terms.
+Taking partial sums introduces one more factor $(1-x)^{-1}$.
+\end{proof}
+The resulting sequence starts
+\[
+1,17,242,3378,47059,655459,9129380,127155876,1771052901,\ldots .
+\]
+An exact search of the initial six values in OEIS returned no match
+at the time of the investigation (see archived search response).
+This specific specialization is a candidate for review, not proof
+of global novelty. General Hankel determinant evaluations for
+orthogonal-polynomial moments are known \cite{ciglerkrattenthaler}.
+
+\subsubsection{Exact verification and scope}
+\begin{table}[!htbp]
+\centering\small
+\caption{Independent exact checks of the walk-to-tree identities.}
+\label{tab:disc2checks}
+\begin{tabular}{@{}p{100mm}r@{}}
+\toprule
+Comparison & Matches\\
+\midrule
+A052179 recurrence versus b-file & 5,050/5,050\\
+A005572 return counts versus b-file & 201/201\\
+A116469 versus Chebyshev evaluation & 1,275/1,275\\
+Block Hankel, primal and dual cofactors, Chebyshev (grid sizes 2--7) & 36/36\\
+Additional direct spanning-tree enumeration & 5/5\\
+Weighted dual checks, $z\in\{1,2,5\}$ & 108/108\\
+Two-step shifted Hankel determinants & 15/15\\
+\bottomrule
+\end{tabular}
+\end{table}
+The original interpreter reproduced all 47 historical terms and the
+first 120 independently generated triangle entries. Every determinant
+comparison used fraction-free exact integer Bareiss elimination.
+Existing OEIS entries document the walk model, its moment
+factorization and grid-tree product; the explicit block Hankel
+cross-connection, the weighted deformation, and the two-shift
+specialization were not located in the consulted entries or targeted
+searches. These are proved consequences of known theory. Their global
+priority is unestablished. The block construction and proofs are
+mathematical post-processing of the recovered graph, not generated by
+the Basic search engine.
+
+\clearpage
+\subsection{A049060: full-prime-support sublattices and commuting actions}
+\label{app:disc-lattice}
+\subsubsection{Recovered multiplicative catalogue rule}
+A049060 is a multiplicative signed divisor sum \cite{oeis049060}.
+The engine returned one matching trace with record
+\begin{quote}\small\ttfamily
+('mult', ('prime\_power', 2,1,0,-2), 0, 'raw', ())
+\end{quote}
+and the ten correct forecasts
+$12,38,30,28,8,30,61,20,16,24$.
+The parameterization represents a multiplicative function with local rule
+\begin{equation}
+a(1)=1,\qquad a(p^e)=1+p+\cdots+p^e-2=\sigma(p^e)-2
+\quad(e\ge1),
+\label{eq:disc3-local}
+\end{equation}
+already documented in A049060. The graph interpretation therefore
+starts from the recovered local factor, not a new divisor-sum formula.
+The original compiler has no prime-power emitter; the explicit program
+in Listing~\ref{lst:disc3} was manually translated and executed with
+the unmodified runtime.
+
+\subsubsection{Sublattice interpretation and exact orders}
+For a full-rank sublattice $L\le\Z^2$ of finite index $n$, write
+$o_i(L)$ for the additive order of the image of the $i$th standard basis
+vector in $\Z^2/L$. Let $\operatorname{rad}(n)$ be the product of its
+distinct prime divisors, with $\operatorname{rad}(1)=1$.
+\begin{theorem}\label{thm:disc3}
+The value A049060$(n)$ counts index-$n$ sublattices $L\le\Z^2$ for which
+\[
+\operatorname{rad}(o_1(L))=\operatorname{rad}(o_2(L))
+=\operatorname{rad}(n).
+\]
+Equivalently both generators have nonzero image in every primary
+component of the quotient; their orders need not equal $n$.
+\end{theorem}
+\begin{proof}
+Primary decomposition identifies an index-$n$ sublattice with a
+choice of index-$p^e$ sublattice $L_p$ for every $p^e\Vert n$.
+Conversely intersecting these sublattices yields the direct
+product of their quotients, since the orders are pairwise coprime.
+For each prime the total number of sublattices is $1+p+\cdots+p^e$
+by Hermite normal form. Exactly one contains the first standard
+generator ($\Z\times p^e\Z$), and exactly one contains the second
+($p^e\Z\times\Z$). The two are distinct when $e\ge1$.
+Removing them leaves the factor $\sigma(p^e)-2$; multiplying over
+primes gives \eqref{eq:disc3-local}.
+\end{proof}
+
+\begin{theorem}\label{thm:disc3-orders}
+Let $N_n(u,v)$ count all index-$n$ sublattices of $\Z^2$ whose two
+axis orders are $u,v$. For positive integers $u,v$,
+\begin{equation}
+N_n(u,v)=
+\begin{cases}
+\varphi(uv/n),&u\mid n,\ v\mid n,\ n\mid uv,\\
+0,&\text{otherwise}.
+\end{cases}
+\label{eq:disc3-orders}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Every such lattice has a unique column Hermite normal form
+$\left(\begin{smallmatrix}d&b\\0&c\end{smallmatrix}\right)$
+with $dc=n$ and $0\le b<d$.
+The first order is $d$. The second is the least positive $t$
+such that $c\mid t$ and $d\mid b(t/c)$, namely
+$cd/\gcd(d,b)=n/\gcd(d,b)$.
+Fixing $d=u$ and second order $v$ prescribes
+$\gcd(u,b)=n/v$. There are $\varphi(uv/n)$ such residues modulo $u$
+if $n/v$ divides $u$, including $b=0$ in the case $\varphi(1)=1$.
+Otherwise there are none.
+\end{proof}
+In particular,
+\begin{equation}
+a(n)=\sum_{\substack{u,v\mid n,\ n\mid uv\\
+\operatorname{rad}(u)=\operatorname{rad}(v)=\operatorname{rad}(n)}}
+\varphi(uv/n).
+\end{equation}
+For $n=4$ the allowable orders are $2,4$. Their joint histogram is
+\[
+\begin{array}{c|rr}
+u\backslash v&2&4\\\hline
+2&1&1\\
+4&1&2
+\end{array}
+\qquad a(4)=5 .
+\]
+For squarefree $n$ the only qualifying orders are $u=v=n$,
+and $a(n)=\varphi(n)$. On a prime-power quotient, a weighted refinement
+marking exact order exponents is
+\[
+Q_{p,e}(x,y)=\sum_{\substack{1\le h,j\le e\\h+j\ge e}}
+\varphi(p^{h+j-e})x^hy^j,
+\qquad Q_{p,e}(1,1)=a(p^e).
+\]
+
+\subsubsection{Commuting permutations and colored Cayley graphs}
+\begin{theorem}\label{thm:disc3-actions}
+The number of ordered commuting pairs $(s,t)\in S_n^2$ that generate a
+transitive action and satisfy
+$\operatorname{rad}(\operatorname{ord}(s))=
+\operatorname{rad}(\operatorname{ord}(t))=\operatorname{rad}(n)$
+is $(n-1)!\,a(n)$. Without the radical restriction, the count with exact
+orders $(u,v)$ is $(n-1)!\,N_n(u,v)$.
+\end{theorem}
+\begin{proof}
+Commuting permutations define a $\Z^2$-action. For a transitive abelian
+action, every point has the same stabilizer, which is the kernel
+$L$; thus $\Z^2/L$ acts regularly. Its two marked generators determine
+a unique simultaneous conjugacy class of pairs. The common centralizer
+is exactly the regular translations, of order $n$, because any
+commuting permutation is determined by the image of one point.
+Each class has $n!/n=(n-1)!$ elements, and the orders are
+precisely the corresponding axis orders. Apply
+Theorems~\ref{thm:disc3} and \ref{thm:disc3-orders}.
+\end{proof}
+Equivalently $a(n)$ counts isomorphism classes of connected,
+two-colored directed Cayley graphs of the finite quotients $\Z^2/L$
+with full-prime-support marked generators. Edges of each color form
+cycles of the associated order. Colors and directions are preserved
+under graph isomorphism. The subgroup/action correspondence is
+classical; related counts appear in A399972 and A400379
+\cite{oeis-lattice}.
+\graphpic{disc_lattice}{Local-to-global selection of index-$n$ sublattices
+(left), and a sample colored Cayley graph for $n=4$ (right).
+The quotient is $\Z/4\Z$ with distinguished generator images $1$ and $2$,
+of orders 4 and 2. Solid and dashed arrows mark the two generators.}
+
+\subsubsection{Higher-dimensional generalization}
+For $d\ge1$ define $A_d(n)$ to count index-$n$ sublattices of $\Z^d$
+such that every axis order has radical $\operatorname{rad}(n)$.
+Then $A_d$ is multiplicative, $A_d(1)=1$, and $A_2=a$.
+The same argument gives a correspondence with transitive ordered
+commuting $d$-tuples, with $(n-1)!$ labelled tuples per class.
+
+Let $h_k(p^e)$ count all index-$p^e$ sublattices of $\Z^k$.
+Counting Hermite normal forms gives the local generating function
+\[
+\sum_{e\ge0}h_k(p^e)t^e=\prod_{i=0}^{k-1}(1-p^i t)^{-1},
+\]
+where $h_0(1)=1$ and $h_0(p^e)=0$ for $e>0$.
+\begin{proposition}\label{prop:disc3-d}
+For $e\ge1$,
+\begin{equation}
+A_d(p^e)=\sum_{j=0}^d(-1)^j\binom dj h_{d-j}(p^e).
+\label{eq:disc3-ie}
+\end{equation}
+In particular,
+\begin{align}
+A_3(p^e)&=h_3(p^e)-3h_2(p^e)+3,\\
+h_2(p^e)&=1+p+\cdots+p^e,\\
+h_3(p^e)&=\sum_{j,k\ge0,\ j+k\le e}p^{j+2k}.
+\end{align}
+\end{proposition}
+\begin{proof}
+For any specified set of $j$ axes contained in an index-$p^e$
+lattice, quotienting out their coordinate subgroup gives a unique
+index-$p^e$ lattice in $\Z^{d-j}$, and lifting gives the inverse.
+Inclusion--exclusion excludes all lattices containing at least one
+axis vector, giving \eqref{eq:disc3-ie}. For $d=3$, use $h_1(p^e)=1$
+and the stated local generating functions.
+\end{proof}
+The unrestricted counts $h_2$ and $h_3$ extend multiplicatively
+to A000203 and A001001 respectively; A160870 treats higher
+dimensions \cite{oeis-lattice}.
+
+Using $A_3(1)=1$, summing the local formula and combining
+denominators gives
+\begin{equation}
+\sum_{e\ge0}A_3(p^e)t^e=
+\frac{1-3pt+3p^3t^2}{(1-t)(1-pt)(1-p^2t)}.
+\label{eq:disc3-ogf}
+\end{equation}
+For a prime $p$ this gives $A_3(p)=(p-1)^2$. The first values of
+the multiplicative sequence, from $n=1$, are
+\begin{quote}\small
+$1,1,4,17,16,4,36,113,94,16,100,68,144,36,64,561,256,94,324,272,\ldots$
+\end{quote}
+The exact search using the initial twelve terms returned no match
+on 27 December 2026. It is a candidate for further OEIS review,
+not an assurance of novelty or acceptance.
+
+\begin{corollary}\label{cor:disc3-asym}
+For $\operatorname{Re}s>3$,
+\begin{align}
+\sum_{n\ge1}\frac{A_3(n)}{n^s}
+&=\zeta(s)\zeta(s-1)\zeta(s-2)
+  \prod_p(1-3p^{1-s}+3p^{3-2s}),\\
+\sum_{n\le x} A_3(n)&\sim C_3x^3,\\
+C_3&=\frac{\zeta(3)\zeta(2)}{3}
+\prod_p\left(1-\frac3{p^2}+\frac3{p^3}\right).
+\end{align}
+\end{corollary}
+\begin{proof}
+The Dirichlet series follows by substituting $t=p^{-s}$
+in \eqref{eq:disc3-ogf} and multiplying the local factors.
+Removing $\zeta(s-2)$ leaves a Dirichlet series
+$G(s)=\sum g(n)n^{-s}$, absolutely convergent for
+$\operatorname{Re}s>2$. Thus $A_3=\mathrm{id}^2*g$ by the
+Euler factors, where $*$ is Dirichlet convolution and
+$\mathrm{id}^2(n)=n^2$.
+Consequently $\sum_{n\le x} A_3(n)=\sum_{d\le x}g(d)
+\sum_{k\le x/d}k^2$.
+After division by $x^3$, dominated convergence is justified
+by $\sum |g(d)|/d^3<\infty$, and yields $G(3)/3$.
+All Euler factors at $s=3$ are positive with a positive
+convergent product, giving the stated asymptotic.
+\end{proof}
+
+\subsubsection{Executable local-factor graphs}
+The timed program in Listing~\ref{lst:disc3} traverses consecutive
+integers by trial division. State $W(n,a)$ stores the completed value;
+state $F(n,m,p,q,s,a)$ stores the remaining cofactor $m$, current trial
+divisor $p$, current power $q=p^e$, partial divisor sum $s=h_2(p^e)$,
+and accumulated product $a$. Observation takes place every 100 ticks;
+the idle transitions in $W$ keep the completed value until the next
+input. A prime factor of exponent zero contributes one. A remaining
+prime is handled directly by the last rule. The fixed stride is a
+bounded scheduler validated for $n\le1000$, not a uniform termination
+guarantee for arbitrarily large $n$.
+\lstinputlisting[style=discovery,caption={Manually translated multiplicative graph for A049060.},label={lst:disc3}]{case_studies/03_A049060/A049060.gs}
+Listing~\ref{lst:disc3-3d} generalizes the same graph to $A_3$ by adding
+a register $r=h_3(p^e)$. On incrementing the exponent,
+$h_2$ increases by $p^{e+1}$ and
+$h_3(p^{e+1})=h_2(p^{e+1})+p^2h_3(p^e)$, by separating the
+terms with positive second index in the double sum. Finalization
+uses the factor $r-3s+3$, including the neutral value one at $e=0$.
+The residual-prime factor is $(m-1)^2$. The same bounded stride is used.
+\lstinputlisting[style=discovery,caption={Derived full-prime-support graph in dimension three.},label={lst:disc3-3d}]{case_studies/03_A049060/Full_Support_3D.gs}
+
+\subsubsection{Independent checks and novelty}
+\begin{table}[!htbp]
+\centering\small
+\caption{Exact computational checks of the multiplicative model
+and its subsequent lattice and action interpretations.}
+\label{tab:disc3checks}
+\begin{tabular}{@{}p{101mm}r@{}}
+\toprule
+Check & Scope\\
+\midrule
+OEIS b-file and independent signed-divisor computation & 100,000 terms\\
+Original runtime, 2D and derived 3D & 1,000 each\\
+2D Hermite normal forms, $n\le1000$ & 823,081 lattices\\
+Nonzero exact two-axis order histogram cells & 29,425\\
+3D Hermite normal forms, $n\le60$ & 147,935 lattices\\
+Brute-force commuting transitive pairs & $1\le n\le6$\\
+Brute-force commuting transitive triples & $1\le n\le5$\\
+Local rational generating-function coefficients & 128\\
+\bottomrule
+\end{tabular}
+\end{table}
+All checks agreed exactly. The interpreter also reproduced the
+71 historical terms, and the local generating-function check
+covered eight primes. The original OEIS entry records the signed sum,
+prime-power formula and known summatory asymptotic of A049060, so
+those are rediscoveries. The particular full-prime-support restriction,
+exact-order refinement and connection to A049060 were not located
+in the inspected entry or targeted searches. The lattice and regular
+action methods are classical, and the higher-dimensional identities
+are their proved consequences. Global mathematical priority remains
+unestablished.
+
+\subsection{Discussion: what the three investigations establish}
+The three cases exhibit different recovered graph semantics:
+an affine triangular growth rule leads to a reversible combinatorial
+insertion and a bivariate refinement; a weighted walk leads to a
+moment factorization and a planar-dual determinant; and a local
+multiplicative rule leads to primary decomposition, exact-order
+enumeration and marked finite quotient graphs.
+The derived programs demonstrate that the original Basic language
+can express these refinements without extending its grammar.
+Two additional sequences emerge from the mathematical analysis,
+the shifted Hankel determinants and the three-dimensional full-support
+lattice counts; both have rigorous definitions and exact checks but
+require further literature and OEIS editorial review.
+These examples illustrate \emph{assisted} discovery and verification.
+They do not establish the rate of new mathematical discoveries,
+the priority of any mathematical identity, or the final comparative
+accuracy of Basic; the separate evaluation protocol in the main
+manuscript remains pending.
+\FloatBarrier

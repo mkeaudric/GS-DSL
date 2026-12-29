@@ -1,0 +1,246 @@
+\section{Constructing candidates from observations}\label{induction}
+Given a finite trace, the inverse problem is to construct a graph
+consistent with all observed terms. Figure~\ref{fig:search} separates
+candidate generation and selection from subsequent scoring. The
+hypothesis families described below overlap.
+Appendix~\ref{history} records the combinations used in the development
+experiments.
+
+\graphpic{search}{Information flow during prediction and evaluation. The selection procedure fixes its forecasts before comparison with the held-out terms.}
+
+\subsection{Search procedure and candidate identity}
+Let $y$ be a prefix of length $m$ and let $h$ be a requested horizon.
+A candidate record can contain a source $P$, an executed trace, a
+generator tag and a structural score. A numeric fallback instead has
+a proposed continuation without a source. The following procedure
+describes how source proposals are admitted. Individual releases
+use different proposal budgets and retention policies.
+\begin{enumerate}
+\item Enumerate a bounded collection of outer views, including the
+identity. Normalize linear blocks and invert each path on $y$. Reject
+a path if a necessary division or root is invalid.
+\item Cache the inverse prefixes. Schedule pairs consisting of an inverse
+prefix and a solver. A single solver result can serve several paths.
+\item Fit local hypotheses. Compile the state updates, wrap the required
+views, serialize the source and parse it again.
+\item Run through $m+h$ observations. Reject failed executions and
+candidates whose first $m$ values differ from $y$. Group survivors by
+their $h$-step continuation, retaining the associated programs.
+\item Select under the stated policy or abstain. Only after recording
+this decision compare with the hidden continuation.
+\end{enumerate}
+A common source, a common trace through $m+h$ and a proof of equality
+at all indices are three possible keys for pooling candidates. A syntactic
+key may split equivalent programs. A trace key may merge programs that
+separate at the next term. The finite search theorem applies to a
+specified total builder and a complete product of domains. Early exits
+for budget, timeout and incumbent preservation do not meet that
+hypothesis.
+
+\subsection{Recurrences, implicit equations and exact arithmetic}
+Small grammars can fit clocks, short periods and finite differences.
+More general candidates arise from a relation linear in its unknown
+coefficients. For a polynomial-coefficient recurrence, impose
+\[
+ \sum_{j=0}^r\sum_{\ell=0}^d c_{j\ell}\, n^\ell y_{n+j}=0
+ \quad(0\leq n<m-r).
+\]
+The rows form a homogeneous integer system. A candidate vector is
+normalized up to common factors. Its leading polynomial must permit
+a unique integral next value at every step used. At a zero of that
+polynomial the relation can become inconsistent or cease determining
+the next term. The program cannot choose an arbitrary missing value.
+For example $(n+3)y_{n+1}=(4n+6)y_n$ is the shifted Catalan program
+of Section~\ref{atlas}.
+
+Sparse implicit search instead selects a small support of monomials in
+the level, a lag window and the proposed next value $X$. The integer
+root primitive evaluates a relation $c_0+c_1X+c_2X^2=0$. A linear
+equation requires $c_1\ne0$ and exact division. In the quadratic case
+a nonnegative square discriminant is necessary. Only distinct integral
+roots count. The interface requires exactly one. For instance
+$X^2-9=0$ gives two possibilities and is rejected, whereas
+$(X-3)^2=0$ supplies one. The source below uses the linear subcase.
+\gsfile{implicit}
+It gives $1,3,7,15,\ldots$, the same values as the first transform order
+in Section~\ref{calculus}. This can be checked from the first-order
+update $x\gets2x+1$.
+
+\paragraph{Exact checks after modular filtering.}
+A nonzero minor modulo a prime certifies a nonzero integer minor.
+Full column rank modulo one prime therefore rules out a nontrivial
+rational null vector. A rank drop by itself proves no rational
+dependence. The exact backend tries a fixed list of small-system
+reductions, aligns compatible one-dimensional null vectors by a
+nonzero coordinate, and checks the reconstructed relation on the
+original integer rows. When this procedure does not settle the system
+the rational solver is available. Arithmetic checks establish consistency
+of the proposed equations on the given rows. They cannot replace a
+forecast evaluation.
+
+\paragraph{Compiling a rational series.}
+If $A(z)=P(z)/(1-\sum_{j=1}^d c_j z^j)$ with nonnegative integer
+coefficients of $P$ and $c_j\geq0$, a one-shot source can inject
+$[z^i]P$ tokens at each positive time $i$ into a recurrent state. Seed
+its time-zero population with $[z^0]P$. Give it a loop of weight $c_j$
+and delay $j$ for each nonzero $c_j$. Counting incoming tokens proves
+the desired denominator. The criterion is sufficient. Where a signed
+recurrence is available, Section~\ref{linear} offers a different
+realization with a signed output.
+
+\subsection{Registers, conditional transitions, and latent coordinates}
+A prefix can expose only part of a register trajectory. For instance,
+if $x_n$ is visible, try $y_n=x_n-x_{n-1}$, a lagged value, or an exact
+ratio when the denominator is nonzero. Differences and ratios are
+available only where both arguments have been observed. The initial
+state and any special first transition must still reproduce the
+unshortened input. A bounded search fits candidate updates to adjacent
+pairs, checks all pairs, then generates unobserved register values using
+its own previous outputs. The early two-register search used 66 feature
+expressions and included stride-two and stride-three phases.
+
+For a conditional update, propose a short guard, such as a congruence
+on the level or current register. Split the observed transitions by
+the guard, solve for the two updates, and check their joint execution.
+A failed observation can be added to the active constraints before the
+next fit. Such counterexamples come from the \emph{observed} prefix.
+A finite cap on refinements or expressions can prevent discovery even
+if a fitting program exists.
+
+\paragraph{A phase example.}
+For $a_{2j}=2^j$ and $a_{2j+1}=3^j$ the observed ratios between adjacent
+terms do not form either geometric progression. Splitting indices
+modulo two exposes two constant ratios. The interleaving program above
+then proves what the combined hypothesis computes. It leaves open
+whether those two phases generated the data.
+
+\subsection{Arithmetic, digits and lattice hypotheses}
+\paragraph{Prime powers.}
+For a multiplicative candidate normalized by $f(1)=1$, observed
+coprime products must satisfy $f(uv)=f(u)f(v)$. One can propose a
+local formula $g(p,e)$ on prime powers and reconstruct
+$f(n)=\prod_{p^e\parallel n}g(p,e)$. The choice $g(p,e)=e+1$ gives
+the divisor count, hence $f(12)=3\cdot2=6$. An additive counterpart
+uses $f(n)=b+\sum_{p^e\parallel n}g(p,e)$ and checks
+$f(uv)=f(u)+f(v)-b$. Index offsets matter. A prefix beginning at zero
+cannot be passed unchanged to a function defined only for positive
+integers. Constraints on a composite index may predict a single next
+value while leaving a subsequent prime power undetermined.
+
+\paragraph{Radix actions.}
+A base-$b$ relation can have the form $a_{bn+j}=u_j a_n+v_j$.
+A finite-alphabet variant fits a deterministic transition for each
+observed digit and output symbol. With parity of the number of ones
+in binary, $a_{2n}=a_n$ and $a_{2n+1}=1-a_n$. This is also the
+following one-state clock.
+\gsfile{radix}
+The identity follows by appending a bit. A missing digit transition in
+an inferred automaton is an actual gap in evidence. The bounded
+implementation requires repeated observations for its digit rules.
+
+\paragraph{Coordinates and arrays.}
+Besides the Pascal example, coordinate search tries triangular,
+rectangular and tetrahedral traversals. The source maintains explicit
+counters and guards for transitions between rows or layers. A rectangular
+width $w$ exposes coordinates $(\lfloor n/w\rfloor,n\bmod w)$. The
+bounded search fits low-degree monomials and arithmetic features on
+these coordinates. For a candidate $a_n=b+c f_n+d g_n$, subtracting
+the first observation removes the intercept. Two independent difference
+rows determine $c,d$ by a two-by-two determinant. All remaining rows
+must then satisfy the same relation. A singular pair is inconclusive.
+The implemented grid contains selected widths, offsets and degrees.
+It cannot recover an arbitrary enumeration of a lattice.
+
+\paragraph{Filtering and the physical clock.}
+An increasing sequence of accepted integers hides a variable number of
+rejected integers between outputs. The extended compiler separates a
+scan from an observation using a stride. A program may therefore take
+many microsteps to emit one scalar.
+
+\graphpic{filter}{Control graph of the prime filter. State $W$ retains an accepted value, $S$ scans integers, and $M$ evaluates the residue predicate. Parallel transitions with the same destination are grouped.}
+
+The archived example \code{prime\_filter.gs} begins at 61 and tests
+whether $3$ is a nonzero cube modulo a prime $p\equiv1\pmod 3$.
+It holds the last accepted value until the sampling boundary.
+At a multiple of 2,000 levels the observation must be in $W$.
+If the scan is incomplete, a failed exact division signals an execution
+limit. Approving a partial search as a zero output would change the
+sequence. For an independent finite check the supplement enumerates
+all nonzero residues for each candidate prime.
+
+\subsection{From fitted equations to production graphs}
+A nonnegative realization can sometimes be found without splitting signs.
+For this paragraph only, use a column transition $S$ and candidate ray
+matrix $R$. Suppose $SR=RT$, $x_0=R\alpha$, $T,\alpha\geq0$ integral
+and $e_0^\top R\geq0$ integral. Then $S^nx_0=RT^n\alpha$, so a graph
+with row transition $T^\top$, seed $\alpha^\top$ and readout
+$(e_0^\top R)^\top$ reproduces the target. The ray search builds a
+finite pool from early shifts and normalized differences. Failure to
+find a suitable cone in this pool does not refute existence.
+
+Another construction fits periodic births. Let $d_n=a_{n+1}-a_n$.
+For a proposed period $p$ and $n=pq+j$, fit
+$d_n=c_{j0}+c_{j1}q+c_{j2}\binom q2$. For nonnegative initial counts
+and nonnegative integer birth coefficients, a clock rotating through $p$
+states can send these births into a persistent population. The quotient
+register $q$ increments on wrapping to phase zero. Observing the
+persistent population recovers $a_n$. A product version fits positive
+integral ratios instead and changes the transition multiplicity. The
+successor search and weighted path inversion complement these methods
+when a natural interpretation is a population at varying labels.
+
+\subsection{Resource allocation and selection}\label{rank}
+The basic grammar and the system that searches it can be changed
+independently. For example the cost-aware allocator considers a pair
+of a latent prefix and a solver. Its recorded configuration uses
+\[
+ \mathrm{score}(j)=
+ \frac{\widehat p_j}{\widehat c_j^{\,0.25}(1+0.65\,\rho_j)} ,
+\]
+where $\widehat p_j$ estimates success, $\widehat c_j$ is the estimated
+positive cost and $\rho_j$ is a redundancy score. Overlap of transform
+tags, identity of latent prefixes, solver identity and whether earlier
+actions returned candidates contribute to redundancy. Fast and
+algebraic actions at the root are preferred when affordable. The cost
+envelope concerns predicted cost. It is distinct from a wall-clock cap.
+
+\paragraph{Structural ranking.}
+One early common score for a source of $b$ UTF-8 bytes was
+$8b+2\lfloor\log_2(b+1)\rfloor+1$. A later score counts tagged syntax
+trees, integer encodings and list lengths. Flattening sums and products,
+sorting operands and folding literal constants reduce sensitivity to
+printing. A zero coefficient cannot in general erase an undefined
+expression under eager evaluation. A separate stability check refits
+at cutoffs $m-5$ and $m-3$ when long enough and scores the recovered
+program on the reserved observed tail. These heuristics favor different
+sources. Neither yields a shortest description in an unrestricted
+language.
+
+\paragraph{Error attribution.}
+For a retrieval set $C_i$ of ten-term forecasts, let $t_i$ be the
+recorded block and $q_i$ the chosen block. Distinguish an empty set, a
+nonempty set with $t_i\notin C_i$, a set with $t_i\in C_i$ but
+$q_i\ne t_i$, and a correct choice. Only the third category can be
+fixed by reranking a fixed set, assuming a choice must come from that
+set. The retrospective fraction with $t_i\in C_i$ is often called
+oracle accuracy. It requires labels unavailable during inference. An
+archived set may itself have been truncated.
+
+\paragraph{Ranking blocks versus ranking integers.}
+The 10A model learned to rank archived blocks from 12,150 candidates
+in 1,072 development queries with alternatives and a correct candidate.
+Its gradient boosting configuration used 100 trees of depth three, a
+minimum of 15 samples per leaf, learning rate 0.07 and seed 90419.
+Candidate support, differences through order four, magnitudes, repetition
+and residue consistency enter the feature set. The incumbent wins tied
+scores. The selection of positive development queries conditions this
+training distribution on solvability.
+
+The 10B recovery step fills earlier abstentions with structural matches
+or iterative numeric proposals. The 10C specialist instead ranks
+integers with 148 features on its learned branch, augmenting eligible
+development examples with shorter observed cutoffs. In the reranking
+case it requires a raw score improvement above 0.65 to override an
+available incumbent. Raw scores have no assumed probability
+calibration. Sections~\ref{portfolio} and~\ref{native} quantify the
+effect of keeping the scalar and ten-term block separate.

@@ -1,0 +1,84 @@
+[
+  {
+    "sha": "ef3c427bce1d7785302b6859105509ebd638be33",
+    "node_id": "C_kwDONtY4_toAKGVmM2M0MjdiY2UxZDc3ODUzMDJiNjg1OTEwNTUwOWViZDYzOGJlMzM",
+    "commit": {
+      "author": {
+        "name": "bogec",
+        "email": "bostogec@gmail.com",
+        "date": "2024-11-06T09:23:42Z"
+      },
+      "committer": {
+        "name": "bogec",
+        "email": "bostogec@gmail.com",
+        "date": "2024-11-06T09:23:42Z"
+      },
+      "message": "moving results and adding the d'Ascoli's",
+      "tree": {
+        "sha": "d7c8f75195b6a00f97cbf65885e91172a397b2b1",
+        "url": "https://api.github.com/repos/B0Gec/Diofantos/git/trees/d7c8f75195b6a00f97cbf65885e91172a397b2b1"
+      },
+      "url": "https://api.github.com/repos/B0Gec/Diofantos/git/commits/ef3c427bce1d7785302b6859105509ebd638be33",
+      "comment_count": 0,
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      }
+    },
+    "url": "https://api.github.com/repos/B0Gec/Diofantos/commits/ef3c427bce1d7785302b6859105509ebd638be33",
+    "html_url": "https://github.com/B0Gec/Diofantos/commit/ef3c427bce1d7785302b6859105509ebd638be33",
+    "comments_url": "https://api.github.com/repos/B0Gec/Diofantos/commits/ef3c427bce1d7785302b6859105509ebd638be33/comments",
+    "author": {
+      "login": "B0Gec",
+      "id": 62925378,
+      "node_id": "MDQ6VXNlcjYyOTI1Mzc4",
+      "avatar_url": "https://avatars.githubusercontent.com/u/62925378?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/B0Gec",
+      "html_url": "https://github.com/B0Gec",
+      "followers_url": "https://api.github.com/users/B0Gec/followers",
+      "following_url": "https://api.github.com/users/B0Gec/following{/other_user}",
+      "gists_url": "https://api.github.com/users/B0Gec/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/B0Gec/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/B0Gec/subscriptions",
+      "organizations_url": "https://api.github.com/users/B0Gec/orgs",
+      "repos_url": "https://api.github.com/users/B0Gec/repos",
+      "events_url": "https://api.github.com/users/B0Gec/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/B0Gec/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "committer": {
+      "login": "B0Gec",
+      "id": 62925378,
+      "node_id": "MDQ6VXNlcjYyOTI1Mzc4",
+      "avatar_url": "https://avatars.githubusercontent.com/u/62925378?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/B0Gec",
+      "html_url": "https://github.com/B0Gec",
+      "followers_url": "https://api.github.com/users/B0Gec/followers",
+      "following_url": "https://api.github.com/users/B0Gec/following{/other_user}",
+      "gists_url": "https://api.github.com/users/B0Gec/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/B0Gec/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/B0Gec/subscriptions",
+      "organizations_url": "https://api.github.com/users/B0Gec/orgs",
+      "repos_url": "https://api.github.com/users/B0Gec/repos",
+      "events_url": "https://api.github.com/users/B0Gec/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/B0Gec/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "parents": [
+      {
+        "sha": "304ceb5d3f88b580d2f31a95f69f9aca4a263f66",
+        "url": "https://api.github.com/repos/B0Gec/Diofantos/commits/304ceb5d3f88b580d2f31a95f69f9aca4a263f66",
+        "html_url": "https://github.com/B0Gec/Diofantos/commit/304ceb5d3f88b580d2f31a95f69f9aca4a263f66"
+      }
+    ]
+  }
+]

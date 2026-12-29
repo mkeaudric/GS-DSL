@@ -1,0 +1,158 @@
+\section{From a control graph to a sequence}\label{atlas}
+In a production graph, vertices represent control states and each directed edge specifies a production with a prescribed multiplicity. An incoming arrow without a source vertex denotes a seed
+in a production graph. Omitted weights and delays in diagrams are one, and omitted guards
+are true. These are drawing conventions only. The source spells out every
+edge attribute. We use row populations throughout.
+
+\subsection{Equivalent realizations of the Fibonacci sequence}\label{fib}
+Let $f_0=f_1=1$ and $f_{n+2}=f_n+f_{n+1}$. We can realize this trace by
+storing information in the population, in the time until an event arrives,
+or in a register pair. Figure~\ref{fig:fibonacci} compares these choices.
+
+\graphpic{fibonacci}{Realizations of the sequence $1,1,2,3,5,\ldots$ by (a) total population, (b) arrivals at the current level, and (c) the first register of a single token.}
+
+For the branching graph in Section~\ref{language}, let $a_n,b_n$ be the
+two counts. The outgoing edges give
+\[
+ (a_{n+1},b_{n+1})=(a_n+b_n,a_n),\qquad
+ (a_0,b_0)=(0,1),\qquad f_n=a_n+b_n .
+\]
+There is a direct map to the one-token program. Set
+$x_n=a_n+b_n$ and $y_n=2a_n+b_n$. It sends the seed to $(1,1)$ and the
+next population to $(y_n,x_n+y_n)$. The readout is $x_n$ at every step.
+This proves output equality by induction, without matching individual
+tokens between the two implementations.
+
+\paragraph{State elimination by delayed production.}
+Figure~\ref{fig:fibonacci}(b) represents the following program.
+\gsfile{fib_delay}
+Let $q_n$ count arrivals at level $n$ and set $q_{-1}=0$. An arrival at
+$n+1$ has a parent at $n$ or at $n-1$, distinguished by its final edge.
+Thus $q_{n+1}=q_n+q_{n-1}$. The queue at $n$ contains $q_n$ tokens due now
+and $q_{n-1}$ already scheduled for $n+1$. These two counts map to the
+register pair $(q_n,q_n+q_{n-1})$. They give the same seed and update as
+above. A single control state therefore still carries two pieces of memory.
+
+\paragraph{A path description.}
+A path ending at time $n$ in the delay graph is a composition of $n$
+into parts 1 and 2. With $j$ parts of size 2 there are $n-j$ parts in
+all, so the choice of their positions gives
+\[
+ f_n=\sum_{j=0}^{\lfloor n/2\rfloor}\binom{n-j}{j},\qquad
+ F(z)=\sum_{n\geq0}f_nz^n=\sum_{\ell\geq0}(z+z^2)^\ell
+     =\frac1{1-z-z^2}.
+\]
+At $n=4$ the five paths are $1111,112,121,211,22$. Taking a clock that
+emits the constant one and substituting $z+z^2$ into its ordinary
+generating function $1/(1-z)$ gives a fourth program.
+\gsfile{jump}
+The substitution counts paths of every length $\ell$. Sampling every
+second observation would instead give $1,2,5,13,\ldots$ from the original
+Fibonacci trace. A stride changes the observations retained. A jump
+changes the times at which contributions arrive.
+
+\subsection{Occurrence trees and aggregated populations}
+A source graph is finite. Its unfolding contains a vertex for each
+occurrence of a token, with a separate child for every copy. A configuration
+graph merges equal occurrences at fixed time and remaining delay. The
+merged vertex has a count and the total readout is the count times the
+per-token observation, summed over due vertices. These objects answer
+different questions about ancestry, memory and cost.
+
+\graphpic{unfold}{Unfolding of Figure~\ref{fig:fibonacci}(a). At level 3, two occurrences of $A$ have distinct parents. Aggregation retains their multiplicity but removes their ancestry.}
+
+At level three the two $A$ occurrences contribute two $A$ children and
+two $B$ children together. The remaining $B$ contributes one $A$.
+A simulator that retained only presence or absence would output two
+at level four instead of five. Lemma~\ref{merge} explains why retaining
+counts suffices. If a guard could inspect the number of tokens already
+present, that argument would fail.
+
+\subsection{Three realizations of the Catalan numbers}
+The range rule of Section~\ref{language} produces a growing number of
+labels. Let $t_{n,k}$ count the label $k$ at level $n$. A parent labelled
+$i$ reaches $k$ precisely when $i\geq k-1$. Hence
+\[
+ t_{0,k}=[k=0],\qquad t_{n+1,k}=\sum_{i\geq\max(0,k-1)}t_{n,i}.
+\]
+Here and below $[P]$ equals one when $P$ holds and zero otherwise.
+This triangular array describes the entire population. The output is
+the sum of a row.
+
+\graphpic{catalan}{Catalan generating tree and counts by label. The tree is truncated at level 2. In the array, a blank entry denotes zero.}
+
+\paragraph{Generating function of the row sums.}
+Put $T_n(u)=\sum_k t_{n,k}u^k$ and $T(z,u)=\sum_n T_n(u)z^n$.
+Each parent contributes $1+u+\cdots+u^{i+1}$, which gives
+\[
+ (1-u+zu^2)T(z,u)=1-u+zT(z,1).
+\]
+The unique series $C(z)$ with constant term one and $C=1+zC^2$
+annuls the factor on the left. Substitution is legal since each $T_n$
+is a polynomial. Consequently
+$T(z,1)=(C(z)-1)/z=C(z)^2$. Its coefficients are $C_{n+1}$,
+where $C_n=\binom{2n}{n}/(n+1)$.
+
+\paragraph{A scalar register.}
+The same shifted coefficients satisfy
+$(n+3)C_{n+2}=(4n+6)C_{n+1}$. The program below has one token per level
+and stores only the current row sum.
+\gsfile{exact_cat}
+The factorial formula for $C_n$ proves the divisibility required by
+\code{exact}. It does not recover the separate $t_{n,k}$.
+
+\paragraph{Paths above a barrier.}
+A third graph stores height $k$ and has an up step and a guarded down step.
+\gsfile{catalan_paths}
+Each token represents one nonnegative walk. Observation selects returns
+to zero. A nonempty return decomposes uniquely into an up step, an elevated
+return, a down step and a final return. Counting pairs of steps gives
+$C=1+zC^2$. The stride therefore produces $C_n$, beginning $1,1,2,5$.
+Dropping its first entry aligns it with the range program. This offset
+matters when an algorithm tests the same prefix against multiple views.
+
+\subsection{Dependence of the output on the observation map}
+Consider a token at $(r,k)$ that produces children at $(r+1,k)$ and
+$(r+1,k+1)$. The count at $(r,k)$ obeys Pascal's recurrence, with entries
+outside $0\leq k\leq r$ equal to zero.
+\gsfile{pascal}
+Table~\ref{tab:pascal} compares the central coefficient with four other observations obtained by changing only the final line of the program.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Observations of the same Pascal graph. The final column gives the outputs for rows $r=0,\ldots,5$.}\label{tab:pascal}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Observation per token & Row statistic & First six outputs\\
+\midrule
+\code{1} & $2^r$ & $1,2,4,8,16,32$\\
+\code{eq(k,0)} & left boundary & $1,1,1,1,1,1$\\
+\code{k} & $r2^{r-1}$ for $r>0$ & $0,1,4,12,32,80$\\
+\code{1-2*mod(k,2)} & $(1-1)^r$ & $1,0,0,0,0,0$\\
+\code{eq(k,floor(r,2))} & $\binom r{\lfloor r/2\rfloor}$ & $1,1,2,3,6,10$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The binomial theorem and its derivative give the first four identities.
+They show why an observation belongs to the specification of the model.
+
+\paragraph{Reading an array in row order.}
+To emit every entry instead, let a level represent a cell at index
+$r(r+1)/2+k$. There is now one token containing a row, a column and its
+coefficient. The two guards distinguish the interior from the row end.
+\gsfile{pascal_flat}
+The invariant $v=\binom rk$ follows from the adjacent-coefficient ratio
+and the boundary value $\binom{r+1}0=1$. The result starts
+$1\,|\,1,1\,|\,1,2,1\,|\,1,3,3,1$. This change requires a different
+clock and update rule. Summing tokens within an ordinary Pascal level
+would discard the ordering of its cells.
+
+\subsection{Information encoded by edge annotations}
+The factorial graph and the Fibonacci register graph both have a single
+loop. In the former, $k+1$ is the edge weight and $k+1$ is also the new
+label. Replacing the weight by one leaves the register trace unchanged
+but changes the outputs to all ones. Conversely, a single token with
+register $v$ can implement $v\gets(n+1)v$ and observe $v$ to give
+$n!$. A diagram without annotations cannot determine either the
+population growth or the observed sequence.

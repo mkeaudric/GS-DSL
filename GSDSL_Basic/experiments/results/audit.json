@@ -1,0 +1,172 @@
+{
+  "15": {
+    "counts": {
+      "all_eligible_1": 10000,
+      "all_eligible_10": 10000,
+      "all_eligible_20": 10000,
+      "all_eligible_30": 8699,
+      "old_issued": 1513,
+      "old_next1": 1493,
+      "old_next10": 1404,
+      "linear_issued": 2199,
+      "linear_next1": 2151,
+      "linear_next10": 1996,
+      "old_plus_linear_issued": 2222,
+      "old_plus_linear_next1": 2174,
+      "old_plus_linear_next10": 2018,
+      "new_issued": 2222,
+      "new_next1": 2174,
+      "new_next10": 2018,
+      "forecast_diff_linear": 23,
+      "forecast_diff_no_new_trees": 0,
+      "new_only_vs_lin": 22,
+      "lin_only_vs_new": 0,
+      "old_covered_new_changed": 0,
+      "tree_only_hit_vs_lin": 0,
+      "certified_chosen_additions": 698,
+      "solo": 2013,
+      "solo_correct": 1827,
+      "linear_full": 1934,
+      "linear_10_then_fail": 62,
+      "linear_eligible_1": 2199,
+      "linear_exact_1": 2151,
+      "linear_eligible_10": 2199,
+      "linear_exact_10": 1996,
+      "linear_eligible_20": 2199,
+      "linear_exact_20": 1954,
+      "linear_eligible_30": 1730,
+      "linear_exact_30": 1499,
+      "agree": 186,
+      "agree_correct": 169
+    },
+    "distinct_prefixes": 9562,
+    "ceiling": 9681,
+    "ambiguous_rows": 592,
+    "conflicting_prefixes": 209,
+    "short_failures": [
+      [
+        "A000484",
+        9,
+        0,
+        -1
+      ],
+      [
+        "A000621",
+        1,
+        875,
+        876
+      ],
+      [
+        "A001069",
+        1,
+        2,
+        3
+      ]
+    ],
+    "late_failures": [
+      [
+        "A000493",
+        11,
+        0,
+        -1
+      ],
+      [
+        "A001637",
+        76,
+        100,
+        1000
+      ],
+      [
+        "A001746",
+        11,
+        66,
+        61
+      ]
+    ]
+  },
+  "25": {
+    "counts": {
+      "all_eligible_1": 10000,
+      "all_eligible_10": 10000,
+      "all_eligible_20": 8699,
+      "all_eligible_30": 6394,
+      "old_issued": 1610,
+      "old_next1": 1598,
+      "old_next10": 1578,
+      "linear_issued": 2997,
+      "linear_next1": 2946,
+      "linear_next10": 2810,
+      "old_plus_linear_issued": 2997,
+      "old_plus_linear_next1": 2946,
+      "old_plus_linear_next10": 2810,
+      "new_issued": 2997,
+      "new_next1": 2946,
+      "new_next10": 2810,
+      "forecast_diff_linear": 0,
+      "forecast_diff_no_new_trees": 0,
+      "new_only_vs_lin": 0,
+      "lin_only_vs_new": 0,
+      "old_covered_new_changed": 0,
+      "tree_only_hit_vs_lin": 0,
+      "certified_chosen_additions": 1379,
+      "solo": 2828,
+      "solo_correct": 2647,
+      "linear_full": 2678,
+      "linear_10_then_fail": 132,
+      "linear_eligible_1": 2997,
+      "linear_exact_1": 2946,
+      "linear_eligible_10": 2997,
+      "linear_exact_10": 2810,
+      "linear_eligible_20": 2462,
+      "linear_exact_20": 2222,
+      "linear_eligible_30": 1902,
+      "linear_exact_30": 1646,
+      "agree": 169,
+      "agree_correct": 163
+    },
+    "distinct_prefixes": 9875,
+    "ceiling": 9933,
+    "ambiguous_rows": 133,
+    "conflicting_prefixes": 52,
+    "short_failures": [
+      [
+        "A000433",
+        3,
+        33,
+        100
+      ],
+      [
+        "A000493",
+        1,
+        0,
+        -1
+      ],
+      [
+        "A000586",
+        1,
+        6,
+        5
+      ]
+    ],
+    "late_failures": [
+      [
+        "A001492",
+        27,
+        13,
+        1
+      ],
+      [
+        "A001637",
+        66,
+        100,
+        1000
+      ],
+      [
+        "A001729",
+        12,
+        61,
+        71
+      ]
+    ]
+  }
+}

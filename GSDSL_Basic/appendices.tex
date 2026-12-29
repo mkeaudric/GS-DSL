@@ -1,0 +1,284 @@
+\appendix
+\section{Development experiments and scope}\label{history}
+The chronology in Table~\ref{tab:history} records why particular mechanisms were
+added. The early runs used different budgets, target sets and stopping
+rules. Comparisons are paired within a row. Pooling them into a single
+learning curve would count some examples repeatedly.
+
+\subsection{From finite graphs to a programmable search}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Development of the search and verification procedures by version.}\label{tab:history}
+\begin{tabular}{@{}p{.15\linewidth}p{.38\linewidth}p{.39\linewidth}@{}}
+\toprule
+Archive & Component & Main result or limitation\\
+\midrule
+4 & Finite-state equivalence &
+Finite equality tests, quotient states, Hankel reduction and the single-edge edit formula.\\
+5 & Bounded program search &
+Bounded periods, clocks and differences. Program length depends on the chosen grammar.\\
+6B--6C & Recurrence conversion &
+Exact linear systems and rational generating functions yield delayed productions under sign constraints.\\
+6D--6E & Normalization of transforms &
+Inverse views and rational block normalization. Equal keys merge repeated work.\\
+7A--7B & Arithmetic and implicit relations &
+Sparse relations, integer root checks and arithmetic primitives. Ambiguous roots stop execution.\\
+7C--7E & Source-level execution &
+Registers, guards, parser round trips, exact linear algebra and comparison of structural scores.\\
+8--8.3 & Allocation of search budgets &
+Learned action scores, then predicted cost and overlap penalties. Scheduling affects recall.\\
+8.4--8.5 & Candidate ambiguity &
+Latent coordinates, continuation groups, support and ambiguity diagnostics.\\
+8.6--8.7 & Expansion of the candidate set &
+Compositional programs, observed counterexamples, factor rules and triangular arrays.\\
+8.8--8.9G & Structural inference &
+Lattice and radix models, affine and polynomial moment bounds, production graphs and typed trees.\\
+9--9F & Independent verification &
+Lean obligations, cross-language traces, witness batches and a resumable portfolio experiment.\\
+10A--10C & Candidate selection &
+Block reranking, recovery after abstention and a separately evaluated one-step specialist.\\
+10D--10E & Synthesis and extended prediction &
+Bounded generators, source translation and a fixed-program follow-up through 30 terms.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Results on development samples}
+The 6E archive compared 90 raw paths through depth two with 82 nonidentity
+representatives. With 15 observations and a ten-term target, 40 of
+48 designed examples and 10 of 43 pilot examples were correct under
+the compared policies. Across these 91 queries the minimum length
+and distinct continuations agreed between the raw and quotient
+comparisons. The recorded node counts fell from 3,139 to 2,755 on
+the designed cases and from 2,739 to 2,395 on the pilot. The number
+of expensive base calls did not change under shared caching. The longer
+pilot timed out. No direct speedup follows from this comparison.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Exact ten-term predictions on the development samples before and after each change.}\label{tab:small}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Comparison & Cases & \multicolumn{2}{c}{$m=15$} & \multicolumn{2}{c}{$m=25$}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+ & & Before & After & Before & After\\
+\midrule
+8.6E to 8.7, OEIS sample & 100 & 35 & 41 & 37 & 47\\
+8.6E to 8.7, designed & 40 & 8 & 25 & 8 & 28\\
+8.6E to 8.7, earlier replay & 50 & 13 & 15 & 15 & 16\\
+8.7 to 8.8, same 100 IDs & 100 & 41 & 41 & 47 & 47\\
+8.7 to 8.8, separate sample & 12 & 3 & 3 & 2 & 2\\
+8.9G addition, same 100 IDs & 100 & 41 & 41 & 47 & 48\\
+8.9G addition, earlier sample & 24 & 11 & 11 & 13 & 14\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 8.7 search on the 100-ID sample contained a correct candidate in
+44 and 48 cases. At the first length, only three additional successes
+were available to a perfect selector. The 8.8 lattice and arithmetic
+extensions solved 20 of 24 targeted examples at each length, with
+four random controls left unanswered. They added no top-ranked success
+on the 100-ID replay. This is why later experiments separate the value
+of a grammar on its own examples from its marginal effect on the
+portfolio.
+
+\paragraph{Evaluation on constructed graphs.}
+The development set in Table~\ref{tab:targeted} is separate from the 400 sampled trees
+in the main study. Its four-type examples informed pruning. Each
+target appears once at each length. The columns compare the earlier
+standalone module and its 8.9G extension.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Exact ten-term predictions on the constructed graph and control samples.}\label{tab:targeted}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Family & Cases & \multicolumn{2}{c}{$m=15$} & \multicolumn{2}{c}{$m=25$}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+ & & Earlier & 8.9G & Earlier & 8.9G\\
+\midrule
+Finite weighted graphs &20&4&11&4&20\\
+Finite delayed graphs &12&5&12&5&12\\
+Two-type trees &20&5&20&5&20\\
+Three-type trees &20&0&20&0&20\\
+Four-type cycles &12&0&12&0&12\\
+Random controls &20&0&0&0&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Neither method recovered an exact ten-term block on the random controls. The results are conditional on the specified generator families.
+
+\section{Paired comparisons of selection procedures}\label{extra}
+Table~\ref{tab:paired} compares the selection procedures on the same 7,008 identifiers at both prefix lengths. The full-sample results for 9F are reported separately in Section~\ref{portfolio}.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Exact one-term and ten-term predictions on 7,008 identifiers per prefix length.}\label{tab:paired}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Output policy & \multicolumn{2}{c}{15 observed} & \multicolumn{2}{c}{25 observed}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & Next-1 & Next-10 & Next-1 & Next-10\\
+\midrule
+9F archived subset & 3,158 & 2,232 & 3,227 & 2,699\\
+10A reranking & 3,201 & 2,258 & 3,254 & 2,720\\
+10B recovery & 4,348 & 2,701 & 4,493 & 3,151\\
+10C scalar with 10B block & 4,731 & 2,701 & 4,854 & 3,151\\
+10D separate outputs & 4,804 & 3,249 & 4,947 & 3,645\\
+10E separate outputs & 4,986 & 3,542 & 5,074 & 3,867\\
+10E scalar placed in block & 4,964 & 3,529 & 5,050 & 3,865\\
+10E replayed sources only & 4,241 & 3,494 & 4,272 & 3,816\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The last row scores the first entry of the replayed program and its
+whole block, counting absent sources as misses. The preceding row is a
+diagnostic splice. Its scalar is available only when there is a block.
+These rows ask different questions about the same historical outputs.
+
+\subsection{Contributions by hypothesis family}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Selections and paired changes in ten-term accuracy by hypothesis family, relative to 10D.}\label{tab:branch}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ &\multicolumn{3}{c}{15 observed}&\multicolumn{3}{c}{25 observed}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+10E branch & Uses & Gains & Losses & Uses & Gains & Losses\\
+\midrule
+Radical digits &68&55&0&68&55&0\\
+Four allowed parts &241&209&1&238&126&0\\
+Other finite part sets &36&7&1&46&12&1\\
+Prime residue filters &41&26&2&43&30&0\\
+\midrule
+Total &386&297&4&395&223&1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:branch} gives gains and losses relative to 10D for exact ten-term forecasts. A use can
+leave the original block unchanged. A single program can account for
+several uses. These 386 and 395 selections contain 378 and 391 distinct
+source strings at the two input lengths.
+
+\clearpage
+\subsection{Extended-horizon errors and incomplete records}
+\paragraph{Selected 10E programs.}
+Among the 781 selections, 759 were correct at ten steps. Of these, 70
+lacked a complete 30-term suffix. The five discrepancies in Table~\ref{tab:errors} account
+for the difference between 689 eligible early successes and 684 exact
+30-term forecasts. Step one denotes the first unobserved term.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{First discrepancies after ten correct terms among programs evaluated over 30 terms.}\label{tab:errors}
+\begin{tabular}{@{}lrllrr@{}}
+\toprule
+ID & Input & Branch & First error & Predicted & Recorded\\
+\midrule
+A008631 &15&Finite parts&14&1,801&1,802\\
+A045318 &15&Prime filter&13&197&193\\
+A001312 &25&Four parts&26&341&342\\
+A033552 &25&Finite parts&18&174&175\\
+A059349 &25&Prime filter&12&269&257\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The discrepancies of one unit for A008631 and A001312
+illustrate the sensitivity of exact matching to a single coefficient.
+For A001312, the discrepancy occurs at the first position where its
+recorded values differ from those of A000008. This later observation
+distinguishes the two records, although their initial 25 terms and the
+next 25 terms coincide.
+
+\paragraph{All replayable programs.}
+For the full portfolio, Table~\ref{tab:follow} uses every replayable selected
+source and separates short records from execution limits. The last
+two columns have a common denominator within a row.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Coverage and exact predictions for replayable sources at horizon $h$. The final two columns count correct predictions on the same cases.}\label{tab:follow}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$m$ & $h$ & Sources & Short & Limit & Scored & Exact 10 & Exact $h$\\
+\midrule
+15 & 20 & 5,020 & 0 & 53 & 4,967 & 3,447 & 3,374\\
+15 & 30 & 5,020 & 561 & 92 & 4,367 & 2,916 & 2,826\\
+25 & 20 & 4,669 & 549 & 41 & 4,079 & 3,238 & 3,181\\
+25 & 30 & 4,669 & 1,438 & 65 & 3,166 & 2,376 & 2,314\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For a fixed prefix length $m$ and horizon $h$, the number of scored
+cases equals the number of sources minus the number of incomplete
+records and the number of executions that reached a resource limit.
+For example, at $m=25$ and $h=30$, the comparison includes
+$4{,}669-1{,}438-65=3{,}166$ cases. On this common set, 2,376 programs
+match the first ten terms and 2,314 match all thirty. Thus 62 of the
+initially correct programs fail between steps 11 and 30. Comparing these
+counts within a row avoids confounding a longer forecast horizon with
+a change in the set of eligible sequences.
+
+\clearpage
+\section{Executable examples and reproduction}\label{examples}
+Table~\ref{tab:catalog} lists the 28 example programs in the companion archive. Each program was
+parsed and executed through 32 output positions. A separate Python
+calculation checked each finite trace. This test covers the examples
+listed here. It establishes no all-index claim by itself.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Executable programs in the supplement, grouped by mathematical construction.}\label{tab:catalog}
+\begin{tabular}{@{}p{.48\linewidth}p{.45\linewidth}@{}}
+\toprule
+Program names & Computation\\
+\midrule
+\code{fibonacci}, \code{register}, \code{fib\_delay}, \code{jump} &
+Four aligned realizations of $F_{n+1}$.\\
+\code{stride}, \code{interleave} & Sampling and phase scheduling.\\
+\code{catalan}, \code{exact\_cat}, \code{catalan\_paths} & Row sums, a ratio and unshifted returns.\\
+\code{motzkin}, \code{pascal}, \code{pascal\_flat} & Weighted returns and array traversals.\\
+\code{factorial}, \code{delayed}, \code{alternate} & Variable weights, pending arrivals and a signed observation.\\
+\code{signed}, \code{quotient}, \code{split} & Projection and an edge-edit experiment.\\
+\code{transform}, \code{squares}, \code{cauchy} & Odd sums, register differences and a series square.\\
+\code{order\_a}, \code{order\_b}, \code{implicit} & Noncommuting views and an equivalent root rule.\\
+\code{radix}, \code{partition}, \code{cube\_root}, \code{prime\_filter} &
+Digit parity and three selected sources.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Finite checks.}
+Run \code{python check\_examples.py --catalog} in the source directory.
+The script compares every trace with a reference and checks both
+edge edits in Section~\ref{edit}. The optional catalog run recomputes
+the path counts. The original Python implementation checks the saved
+Lean outputs via \code{python experiments/crosscheck.py}. The Lean
+sources and the archived verification log are under \code{formal/}.
+With the specified Lean toolchain installed,
+\code{bash formal/check.sh} rebuilds the proofs, tests the witnesses
+and compares the finite-template records.
+
+\paragraph{Experimental provenance.}
+The original dataset and complete portfolio log are separate inputs.
+The snapshot SHA-256 in hexadecimal is
+\begin{center}\small\ttfamily
+77b1a4d202e1e3bd489fbc2b860be4b9b1c1d438e83094ebe1137d153fc0f98e
+\end{center}
+The paired 10E forecast archive has SHA-256
+\begin{center}\small\ttfamily
+fe55db70ff9b07e75b1f9086fb7db9f7eb4df989ce9a2b554fa9a7c1cc60b51c
+\end{center}
+A digest checks byte identity, not whether a split is independent.
+The experimental archives include historical selections that depend on
+an earlier log. Reusing them reproduces those historical comparisons.
+A subsequent end-to-end run requires its own manifest, timing and
+coverage report, recomputed candidates and a separate scoring pass.

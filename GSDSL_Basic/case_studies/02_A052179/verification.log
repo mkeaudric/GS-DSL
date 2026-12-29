@@ -1,0 +1,27 @@
+{
+  "oeis_triangle_terms": 5050,
+  "oeis_return_terms": 201,
+  "native_runtime_terms": 120,
+  "independent_rectangular_grids": 36,
+  "weighted_dual_grid_checks": 108,
+  "brute_grids": 5,
+  "oeis_spanning_tree_array_terms": 1275,
+  "two_shift_identity_checks": 15,
+  "two_shift_first_terms": [
+    1,
+    17,
+    242,
+    3378,
+    47059,
+    655459,
+    9129380,
+    127155876,
+    1771052901,
+    24667584757,
+    343575133718,
+    4785384287318,
+    66651804888759,
+    928339884155335,
+    12930106573285960
+  ]
+}

@@ -1,0 +1,16 @@
+\begin{tikzpicture}[gs]
+\node[st] (b) at (0,0) {$B$};
+\node[st] (a) at (2,0) {$A$};
+\draw[->] (-1,0)--(b);
+\path[->] (a) edge[loop above] (a) (a) edge[bend left=24] (b) (b) edge[bend left=24] (a);
+\node[st] (q) at (5.6,0) {$Q$};
+\draw[->] (4.55,0)--(q);
+\path[->] (q) edge[loop above] node[right=2pt] {$\delta=1$} (q)
+ (q) edge[loop below] node[right=2pt] {$\delta=2$} (q);
+\node[st] (r) at (10.5,0) {$A$};
+\draw[->] (9,0)--node[below] {$(1,1)$} (r);
+\path[->] (r) edge[loop above] node[above] {$(x,y)\mapsto(y,x+y)$} (r);
+\node at (1,-1.52) {(a) Branching};
+\node at (5.6,-1.52) {(b) Delayed production};
+\node at (10.5,-1.52) {(c) Register update};
+\end{tikzpicture}

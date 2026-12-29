@@ -1,0 +1,29 @@
+\begin{tikzpicture}[gs]
+\node[proc] (root) at (1.7,2.5) {Index $n$};
+\node[proc,minimum width=13mm] (p) at (.3,1.45) {$p^e$};
+\node[proc,minimum width=13mm] (q) at (2.15,1.45) {$q^f$};
+\node at (3.48,1.45) {$\cdots$};
+\draw[->] (root)--(p);
+\draw[->] (root)--(q);
+\draw[->] (root)--(3.48,1.68);
+\node[draw,align=center,inner sep=3pt,font=\footnotesize] (lp) at (.3,.35) {$h_2(p^e)-2$};
+\node[draw,align=center,inner sep=3pt,font=\footnotesize] (lq) at (2.15,.35) {$h_2(q^f)-2$};
+\draw[->] (p)--(lp);
+\draw[->] (q)--(lq);
+\node[font=\footnotesize] at (1.65,-.28) {Intersect local sublattices};
+\node[font=\footnotesize] at (1.65,-.84) {(a) Primary decomposition};
+\begin{scope}[shift={(6.15,.35)}]
+\node[st] (a) at (0,0) {$0$};
+\node[st] (b) at (1.65,0) {$1$};
+\node[st] (c) at (1.65,1.65) {$2$};
+\node[st] (d) at (0,1.65) {$3$};
+\draw[->,thick] (a)--(b) (b)--(c) (c)--(d) (d)--(a);
+\draw[->,dashed] (a) to[bend left=14] (c);
+\draw[->,dashed] (c) to[bend left=14] (a);
+\draw[->,dashed] (b) to[bend left=22] (d);
+\draw[->,dashed] (d) to[bend left=22] (b);
+\node[font=\footnotesize] at (.825,2.12) {$\Z/4\Z$};
+\node[font=\footnotesize] at (.825,-.59) {solid: $+1$; dashed: $+2$};
+\node[font=\footnotesize] at (.825,-1.19) {(b) Marked quotient graph};
+\end{scope}
+\end{tikzpicture}

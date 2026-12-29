@@ -1,0 +1,37 @@
+{
+  "brute_n0_to_6": {
+    "0": {
+      "colored_objects": 1,
+      "nonzero_coefficients": 1
+    },
+    "1": {
+      "colored_objects": 2,
+      "nonzero_coefficients": 2
+    },
+    "2": {
+      "colored_objects": 8,
+      "nonzero_coefficients": 5
+    },
+    "3": {
+      "colored_objects": 48,
+      "nonzero_coefficients": 10
+    },
+    "4": {
+      "colored_objects": 384,
+      "nonzero_coefficients": 18
+    },
+    "5": {
+      "colored_objects": 3840,
+      "nonzero_coefficients": 30
+    },
+    "6": {
+      "colored_objects": 46080,
+      "nonzero_coefficients": 47
+    }
+  },
+  "brute_total_objects": 50363,
+  "refined_runtime_flat_terms": 66,
+  "joint_coefficient_runtime_checks": 720,
+  "oeis_bfile_terms": 1326,
+  "bfile_last_index": 1325
+}

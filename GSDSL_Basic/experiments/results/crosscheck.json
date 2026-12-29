@@ -1,0 +1,45 @@
+{
+  "parity": {
+    "traces": 27,
+    "assignment_checks": 1620,
+    "queries": 60,
+    "disagree": 3,
+    "empty": 3,
+    "unique": 54
+  },
+  "delay": {
+    "traces": 81,
+    "assignment_checks": 12231,
+    "queries": 151,
+    "disagree": 13,
+    "empty": 3,
+    "unique": 135
+  },
+  "range": {
+    "traces": 72,
+    "assignment_checks": 6048,
+    "queries": 84,
+    "disagree": 19,
+    "empty": 3,
+    "unique": 36,
+    "multiple_agree": 26
+  },
+  "hidden": {
+    "traces": 30,
+    "assignment_checks": 360,
+    "queries": 12,
+    "multiple_agree": 5,
+    "empty": 3,
+    "disagree": 2,
+    "unique": 2
+  },
+  "total": {
+    "traces": 210,
+    "assignment_checks": 20259,
+    "queries": 307,
+    "disagree": 37,
+    "empty": 12,
+    "unique": 227,
+    "multiple_agree": 31
+  }
+}

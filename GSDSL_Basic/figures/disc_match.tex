@@ -1,0 +1,28 @@
+\begin{tikzpicture}[gs,scale=.95]
+\node[st] (a) at (1.55,2.15) {$(0,0)$};
+\node[st] (b) at (.6,.99) {$(1,0)$};
+\node[st] (c) at (2.5,.99) {$(1,1)$};
+\node[st] (d) at (-.25,-.17) {$(2,0)$};
+\node[st] (e) at (1.55,-.17) {$(2,1)$};
+\node[st] (f) at (3.35,-.17) {$(2,2)$};
+\draw[->] (a)--node[left] {$1$}(b);
+\draw[->] (a)--node[right] {$1$}(c);
+\draw[->] (b)--node[left] {$3$}(d);
+\draw[->] (b)--node[above right] {$1$}(e);
+\draw[->] (c)--node[above left] {$1$}(e);
+\draw[->] (c)--node[right] {$3$}(f);
+\node[font=\footnotesize] at (1.55,-1.02) {(a) Weighted triangular graph};
+\begin{scope}[shift={(5.25,.15)}]
+\foreach \x/\y/\v in {0/0/A,1.25/0/B,1.25/1.25/C,0/1.25/D,2.35/.625/E,3.55/.625/F}
+ {\node[circle,draw,fill=white,inner sep=1.8pt] (\v) at (\x,\y) {};}
+\draw[thick] (A)--(B) (C)--(D);
+\draw[thick,dashed] (B)--(C) (D)--(A);
+\draw[thick] (E) to[bend left=27] (F);
+\draw[thick,dashed] (E) to[bend right=27] (F);
+\node[font=\footnotesize] at (.625,1.73) {one 4-cycle};
+\node[font=\footnotesize] at (2.95,1.73) {one 2-cycle};
+\draw[thick] (.0,-.30)--(.55,-.30) node[right,font=\footnotesize] {$F$};
+\draw[thick,dashed] (1.45,-.30)--(2,-.30) node[right,font=\footnotesize] {$M$};
+\node[font=\footnotesize] at (1.77,-1.17) {(b) Alternating matching cycles};
+\end{scope}
+\end{tikzpicture}

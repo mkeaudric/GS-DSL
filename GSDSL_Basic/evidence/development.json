@@ -1,0 +1,58 @@
+{
+  "finite_parts_15": {
+    "gain": 4,
+    "hits": 15,
+    "loss": 0,
+    "tried": 18,
+    "wrong_first": 2
+  },
+  "finite_parts_25": {
+    "gain": 4,
+    "hits": 16,
+    "loss": 0,
+    "tried": 19,
+    "wrong_first": 1
+  },
+  "four_parts_15": {
+    "gain": 62,
+    "hits": 78,
+    "loss": 0,
+    "tried": 80,
+    "wrong_first": 0
+  },
+  "four_parts_25": {
+    "gain": 40,
+    "hits": 78,
+    "loss": 0,
+    "tried": 78,
+    "wrong_first": 0
+  },
+  "prime_residue_15": {
+    "gain": 13,
+    "hits": 17,
+    "loss": 1,
+    "tried": 21,
+    "wrong_first": 0
+  },
+  "prime_residue_25": {
+    "gain": 15,
+    "hits": 20,
+    "loss": 1,
+    "tried": 21,
+    "wrong_first": 1
+  },
+  "root_digits_15": {
+    "gain": 21,
+    "hits": 25,
+    "loss": 0,
+    "tried": 25,
+    "wrong_first": 0
+  },
+  "root_digits_25": {
+    "gain": 21,
+    "hits": 25,
+    "loss": 0,
+    "tried": 25,
+    "wrong_first": 0
+  }
+}

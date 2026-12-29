@@ -1,0 +1,24 @@
+{
+  "15": {
+    "missing": 33,
+    "native_changes_over_10B_hits": 3071,
+    "queries": 7008,
+    "revert_digits_hits": 2951,
+    "vector_changed": 1077,
+    "vector_first_hits": 4782,
+    "vector_gain": 1,
+    "vector_hits": 3230,
+    "vector_loss": 20
+  },
+  "25": {
+    "missing": 34,
+    "native_changes_over_10B_hits": 3479,
+    "queries": 7008,
+    "revert_digits_hits": 3318,
+    "vector_changed": 1059,
+    "vector_first_hits": 4922,
+    "vector_gain": 1,
+    "vector_hits": 3643,
+    "vector_loss": 3
+  }
+}

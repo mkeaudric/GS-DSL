@@ -1,0 +1,15 @@
+\begin{tikzpicture}[gs]
+\node[proc] (p) at (0,0) {Observed prefix};
+\node[proc] (v) at (3.56,0) {Inverse views};
+\node[proc] (f) at (7.12,0) {Candidate search};
+\node[proc] (r) at (10.68,0) {Prefix replay};
+\node[proc] (k) at (10.68,-1.24) {Selection};
+\node[proc] (c) at (7.12,-1.24) {Fixed forecasts};
+\node[proc] (t) at (0,-2.91) {Held-out terms};
+\node[proc] (e) at (7.12,-2.91) {Comparison};
+\node[proc] (o) at (10.68,-2.91) {Exact matches};
+\foreach \a/\b in {p/v,v/f,f/r,r/k,k/c,c/e,t/e,e/o} \draw[->] (\a)--(\b);
+\draw[dashed,thin] (-1.5,-2.07)--(12.18,-2.07);
+\node[anchor=west] at (-1.5,-1.47) {\itshape Prediction};
+\node[anchor=west] at (-1.5,-3.7) {\itshape Evaluation};
+\end{tikzpicture}

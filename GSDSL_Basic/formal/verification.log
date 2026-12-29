@@ -1,0 +1,24 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+'GS.sound' depends on axioms: [propext, Quot.sound]
+'GS.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GS.populations' depends on axioms: [propext, Quot.sound]
+'GS.unique' depends on axioms: [propext, Quot.sound]
+'GS.edge_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Timed.enabled' depends on axioms: [propext, Quot.sound]
+'Timed.due' depends on axioms: [propext, Quot.sound]
+'Timed.trace_eq' depends on axioms: [propext, Quot.sound]
+'Timed.extend_trace' depends on axioms: [propext, Quot.sound]
+'Timed.merge' depends on axioms: [propext, Quot.sound]
+'Timed.exact_search' depends on axioms: [propext, Quot.sound]
+'Timed.exact_forecasts' depends on axioms: [propext, Quot.sound]
+'Timed.consensus' depends on axioms: [propext, Quot.sound]
+'Timed.refine' depends on axioms: [propext, Quot.sound]
+'Timed.maximal' depends on axioms: [propext, Quot.sound]
+'Timed.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Timed.arbitrary_extension' depends on axioms: [propext, Quot.sound]
+'GS.Example.all_terms' depends on axioms: [propext, Classical.choice, Quot.sound]
+../experiments/results/certs15.txt accepted=2199 rejected=0
+../experiments/results/certs25.txt accepted=2997 rejected=0
+../experiments/results/mutated15.txt accepted=0 rejected=2199
+../experiments/results/mutated25.txt accepted=0 rejected=2997
+Kernel examples passed. Trial rows match the reference.

@@ -1,0 +1,104 @@
+{'rule': ('columns', ('row_convolution', 1, 4, 1, 2), 0, 'raw', ()), 'forecast': (245, 24, 1, 42508, 48286, 28476, 10318, 2380, 342, 28), 'view': 'raw', 'bank': 'columns', 'family': 'row_convolution', 'support': 1, 'matched': 1, 'distinct': 1} {'next1': 245, 'block': [245, 24, 1, 42508, 48286, 28476, 10318, 2380, 342, 28], 'action': 'retain'} state Q(r,k,t)
+start 1 as Q(0,0,0)
+at Q: emit Q(r,k,t-1) weight 1 after 1 when le(1,t)
+at Q: emit Q(r+1,k-1,r-1) weight 1 after 1 when eq(t,0)*le(1,k)
+at Q: emit Q(r+1,k,r) weight 4 after 1 when eq(t,0)
+at Q: emit Q(r+1,k+1,r+1) weight 1 after 1 when eq(t,0)
+observe Q: eq(t,0)
+
+{
+  "input": [
+    1,
+    4,
+    1,
+    17,
+    8,
+    1,
+    76,
+    50,
+    12,
+    1,
+    354,
+    288,
+    99,
+    16,
+    1,
+    1704,
+    1605,
+    700,
+    164,
+    20,
+    1,
+    8421,
+    8824,
+    4569,
+    1376
+  ],
+  "discovery": {
+    "rule": [
+      "columns",
+      [
+        "row_convolution",
+        1,
+        4,
+        1,
+        2
+      ],
+      0,
+      "raw",
+      []
+    ],
+    "forecast": [
+      245,
+      24,
+      1,
+      42508,
+      48286,
+      28476,
+      10318,
+      2380,
+      342,
+      28
+    ],
+    "view": "raw",
+    "bank": "columns",
+    "family": "row_convolution",
+    "support": 1,
+    "matched": 1,
+    "distinct": 1
+  },
+  "selector10e": {
+    "next1": 245,
+    "block": [
+      245,
+      24,
+      1,
+      42508,
+      48286,
+      28476,
+      10318,
+      2380,
+      342,
+      28
+    ],
+    "action": "retain"
+  },
+  "native_compiler_supported": false,
+  "manual_compilation": "state Q(r,k,t)\nstart 1 as Q(0,0,0)\nat Q: emit Q(r,k,t-1) weight 1 after 1 when le(1,t)\nat Q: emit Q(r+1,k-1,r-1) weight 1 after 1 when eq(t,0)*le(1,k)\nat Q: emit Q(r+1,k,r) weight 4 after 1 when eq(t,0)\nat Q: emit Q(r+1,k+1,r+1) weight 1 after 1 when eq(t,0)\nobserve Q: eq(t,0)\n",
+  "engine_sha256": "f3eb0941f888bd4281a0acb752d91994c66ca16bda245cf4c29cca1250b6af64",
+  "elapsed_search_and_selection_seconds": 15.120945849999998,
+  "dataset_terms": 47,
+  "exact_all_dataset_terms": true,
+  "exact_holdout": [
+    245,
+    24,
+    1,
+    42508,
+    48286,
+    28476,
+    10318,
+    2380,
+    342,
+    28
+  ]
+}

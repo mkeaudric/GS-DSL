@@ -1,0 +1,83 @@
+{
+  "id": "A049060",
+  "input": [
+    1,
+    1,
+    2,
+    5,
+    4,
+    2,
+    6,
+    13,
+    11,
+    4,
+    10,
+    10,
+    12,
+    6,
+    8,
+    29,
+    16,
+    11,
+    18,
+    20,
+    12,
+    10,
+    22,
+    26,
+    29
+  ],
+  "discovery": {
+    "rule": [
+      "mult",
+      [
+        "prime_power",
+        2,
+        1,
+        0,
+        -2
+      ],
+      0,
+      "raw",
+      []
+    ],
+    "forecast": [
+      12,
+      38,
+      30,
+      28,
+      8,
+      30,
+      61,
+      20,
+      16,
+      24
+    ],
+    "view": "raw",
+    "bank": "mult",
+    "family": "prime_power",
+    "support": 1,
+    "matched": 1,
+    "distinct": 1
+  },
+  "selector10e": {
+    "next1": 12,
+    "block": [
+      12,
+      38,
+      30,
+      28,
+      8,
+      30,
+      61,
+      20,
+      16,
+      24
+    ],
+    "action": "retain"
+  },
+  "native_compiler_supported": false,
+  "manually_translated_dsl": "view stride 100\nstate W(n,a)\nstate F(n,m,p,q,s,a)\nstart 1 as W(1,1)\nat W: emit F(n+1,n+1,2,1,1,1) weight 1 after 1 when eq(mod(level,100),0)\nat W: emit W(n,a) weight 1 after 1 when le(1,mod(level,100))\nat F: emit W(n,a*(1+(s-3)*le(2,q))) weight 1 after 1 when eq(m,1)\nat F: emit F(n,exact(m,p),p,q*p,s+q*p,a) weight 1 after 1 when le(2,m)*eq(mod(m,p),0)\nat F: emit F(n,m,p+1,1,1,a*(1+(s-3)*le(2,q))) weight 1 after 1 when le(2,m)*(1-eq(mod(m,p),0))*le(p*p,m)\nat F: emit W(n,a*(1+(s-3)*le(2,q))*(m-1)) weight 1 after 1 when le(2,m)*(1-eq(mod(m,p),0))*(1-le(p*p,m))\nobserve W: a\n",
+  "engine_sha256": "f3eb0941f888bd4281a0acb752d91994c66ca16bda245cf4c29cca1250b6af64",
+  "elapsed_search_and_selection_seconds": 12.457230355999997
+}

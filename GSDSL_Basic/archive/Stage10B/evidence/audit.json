@@ -1,0 +1,31 @@
+{
+  "total_abstain": 8352,
+  "eval_abstain": 5992,
+  "auxiliary_counts": {
+    "dev": 2271,
+    "alias": 89
+  },
+  "programs_checked": 790,
+  "no_sqrt_cf_ids": 6380,
+  "removed_ids": 628,
+  "15": {
+    "10A_next1": 3201,
+    "no_cf_10A_next1": 2882,
+    "10A_next10": 2258,
+    "no_cf_10A_next10": 1957,
+    "full_next1": 4348,
+    "no_cf_full_next1": 3730,
+    "full_next10": 2701,
+    "no_cf_full_next10": 2101
+  },
+  "25": {
+    "10A_next1": 3254,
+    "no_cf_10A_next1": 2832,
+    "10A_next10": 2720,
+    "no_cf_10A_next10": 2303,
+    "full_next1": 4493,
+    "no_cf_full_next1": 3871,
+    "full_next10": 3151,
+    "no_cf_full_next10": 2534
+  }
+}

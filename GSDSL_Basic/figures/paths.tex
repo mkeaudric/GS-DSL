@@ -1,0 +1,21 @@
+\begin{tikzpicture}[gs]
+\foreach \i in {0,1,2}{
+ \node[st] (a\i) at (2*\i,0) {$\i$};
+ \path[->] (a\i) edge[loop above] node[above] {$\alpha_{\i}$} (a\i);
+}
+\draw[->] (-1,0)--(a0);
+\foreach \i/\j in {0/1,1/2}{
+ \path[->] (a\i) edge[bend left=21] node[above] {$1$} (a\j)
+ (a\j) edge[bend left=21] node[below] {$\beta_{\j}$} (a\i);
+}
+\node at (4.95,0) {$\cdots$};
+\foreach \y/\h/\v in {.63/.63/0,-.98/-.10/1}{
+ \node[occ] (l\v) at (7,\y) {$0$};
+ \node[occ] (m\v) at (8.35,\h) {$\v$};
+ \node[occ] (r\v) at (9.7,\y) {$0$};
+ \draw[->] (l\v)--(m\v); \draw[->] (m\v)--(r\v);
+}
+\node at (10.85,.63) {$\alpha_0^2$}; \node at (10.85,-.98) {$\beta_1$};
+\node at (2,-1.79) {(a) Height transitions};
+\node at (8.85,-1.79) {(b) Two-step returns};
+\end{tikzpicture}

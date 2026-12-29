@@ -1,0 +1,8 @@
+state Q(r,k,i,j,t)
+start 1 as Q(0,0,0,0,0)
+at Q: emit Q(r,k,i,j,t-1) weight 1 after 1 when le(1,t)
+at Q: emit Q(r+1,k,i,j+1,r) weight 1 after 1 when eq(t,0)
+at Q: emit Q(r+1,k,i,j,r) weight 2*(r-k) after 1 when eq(t,0)
+at Q: emit Q(r+1,k+1,i+1,j,r+1) weight 1 after 1 when eq(t,0)
+at Q: emit Q(r+1,k+1,i,j,r+1) weight 2*k after 1 when eq(t,0)
+observe Q: eq(t,0)*eq(i,1)*eq(j,1)
