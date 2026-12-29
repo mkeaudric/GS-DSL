@@ -183,14 +183,7 @@ at B: emit A() weight 1 after 1 when 1
 observe B: 1
 ```
 
-```mermaid
-flowchart LR
-    A((A))
-    B((B))
-    A -->|1| A
-    A -->|1| B
-    B -->|1| A
-```
+![Weighted Fibonacci production graph](assets/figures/fibonacci-production.svg)
 
 Output:
 
@@ -202,34 +195,7 @@ Different GS-DSL programs may generate the same integer sequence. Discovering an
 
 ## 5. System Architecture
 
-```mermaid
-flowchart TD
-    A[Integer Sequence Prefix] --> B[Sequence Analysis]
-    B --> C[Candidate Generation]
-
-    C --> D1[Recurrence Discovery]
-    C --> D2[Generating Functions]
-    C --> D3[Generating Trees]
-    C --> D4[Graph Productions]
-    C --> D5[Arithmetic and Digit Patterns]
-    C --> D6[Sequence Transformations]
-
-    D1 --> E[Candidate Program Pool]
-    D2 --> E
-    D3 --> E
-    D4 --> E
-    D5 --> E
-    D6 --> E
-
-    E --> F[Prefix Validation]
-    F --> G[Candidate Selection and Ranking]
-    G --> H[Prediction and Program Output]
-
-    H --> I[Executable GS-DSL Program]
-    H --> J[Numerical Forecast]
-    I --> K[Semantic Verification]
-    K --> L[Certificate for Supported Fragments]
-```
+![GS-DSL system architecture](assets/figures/system-architecture.svg)
 
 The architecture separates candidate discovery, execution, ranking, prediction, and verification.
 

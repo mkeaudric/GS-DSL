@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="892" viewBox="0 0 820 892" role="img" aria-labelledby="title desc">
+  <title id="title">GS-DSL system architecture</title>
+  <desc id="desc">The prefix is analyzed. Six alternative candidate generation families feed the candidate program pool, followed by prefix validation, candidate selection and ranking, and prediction and program output. The executable program branch undergoes semantic verification and, for supported fragments, certification; the other branch produces a numerical forecast.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7.2" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 8 4 L 0 8 z" fill="#42484e"/>
+    </marker>
+  </defs>
+  <rect width="820" height="892" fill="#ffffff"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#20242a">
+    <rect x="252" y="24" width="316" height="48" rx="3" fill="#f5f6f7" stroke="#42484e" stroke-width="1.2"/>
+    <text x="410.0" y="54.12" font-size="18" font-weight="600" text-anchor="middle" >Integer sequence prefix</text>
+    <path d="M 410 72 L 410 93" fill="none" stroke="#42484e" stroke-width="1.7" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="252" y="94" width="316" height="48" rx="3" fill="#ffffff" stroke="#42484e" stroke-width="1.2"/>
+    <text x="410.0" y="124.12" font-size="18" font-weight="400" text-anchor="middle" >Sequence analysis</text>
+    <path d="M 410 142 L 410 164" fill="none" stroke="#42484e" stroke-width="1.7" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="28" y="165" width="764" height="185" rx="5" fill="#f5f6f7" stroke="#42484e" stroke-width="1.3"/>
+    <text x="410" y="194" font-size="20" font-weight="600" text-anchor="middle" >Candidate generation</text>
+    <path d="M 48 206 L 772 206" fill="none" stroke="#42484e" stroke-width="0.8" stroke-linecap="round"/>
+    <rect x="48" y="218" width="232" height="47" rx="3" fill="#ffffff" stroke="#42484e" stroke-width="1.2"/>
+    <text x="164.0" y="246.94" font-size="16" font-weight="400" text-anchor="middle" >Recurrence discovery</text>
+    <rect x="294" y="218" width="232" height="47" rx="3" fill="#ffffff" stroke="#42484e" stroke-width="1.2"/>
+    <text x="410.0" y="246.94" font-size="16" font-weight="400" text-anchor="middle" >Generating functions</text>
+    <rect x="540" y="218" width="232" height="47" rx="3" fill="#ffffff" stroke="#42484e" stroke-width="1.2"/>
+    <text x="656.0" y="246.94" font-size="16" font-weight="400" text-anchor="middle" >Generating trees</text>
+    <rect x="48" y="277" width="232" height="47" rx="3" fill="#ffffff" stroke="#42484e" stroke-width="1.2"/>
+    <text x="164.0" y="305.94" font-size="16" font-weight="400" text-anchor="middle" >Graph productions</text>
+    <rect x="294" y="277" width="232" height="47" rx="3" fill="#ffffff" stroke="#42484e" stroke-width="1.2"/>
+    <text x="410.0" y="305.94" font-size="16" font-weight="400" text-anchor="middle" >Arithmetic and digit patterns</text>
+    <rect x="540" y="277" width="232" height="47" rx="3" fill="#ffffff" stroke="#42484e" stroke-width="1.2"/>
+    <text x="656.0" y="305.94" font-size="16" font-weight="400" text-anchor="middle" >Sequence transformations</text>
+    <path d="M 410 350 L 410 372" fill="none" stroke="#42484e" stroke-width="1.7" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="220" y="373" width="380" height="48" rx="3" fill="#f5f6f7" stroke="#42484e" stroke-width="1.2"/>
+    <text x="410.0" y="403.12" font-size="18" font-weight="600" text-anchor="middle" >Candidate program pool</text>
+    <path d="M 410 421 L 410 441" fill="none" stroke="#42484e" stroke-width="1.7" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="220" y="442" width="380" height="48" rx="3" fill="#ffffff" stroke="#42484e" stroke-width="1.2"/>
+    <text x="410.0" y="472.12" font-size="18" font-weight="400" text-anchor="middle" >Prefix validation</text>
+    <path d="M 410 490 L 410 510" fill="none" stroke="#42484e" stroke-width="1.7" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="220" y="511" width="380" height="48" rx="3" fill="#ffffff" stroke="#42484e" stroke-width="1.2"/>
+    <text x="410.0" y="541.12" font-size="18" font-weight="400" text-anchor="middle" >Candidate selection and ranking</text>
+    <path d="M 410 559 L 410 579" fill="none" stroke="#42484e" stroke-width="1.7" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="220" y="580" width="380" height="48" rx="3" fill="#f5f6f7" stroke="#42484e" stroke-width="1.2"/>
+    <text x="410.0" y="610.12" font-size="18" font-weight="600" text-anchor="middle" >Prediction and program output</text>
+    <path d="M 410 628 L 410 646" fill="none" stroke="#42484e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 218 672 L 218 646 L 602 646 L 602 672" fill="none" stroke="#42484e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 218 646 L 218 671" fill="none" stroke="#42484e" stroke-width="1.7" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <path d="M 602 646 L 602 671" fill="none" stroke="#42484e" stroke-width="1.7" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="46" y="672" width="344" height="50" rx="3" fill="#f5f6f7" stroke="#42484e" stroke-width="1.2"/>
+    <text x="218.0" y="703.12" font-size="18" font-weight="600" text-anchor="middle" >Executable GS-DSL program</text>
+    <rect x="450" y="672" width="304" height="50" rx="3" fill="#f5f6f7" stroke="#42484e" stroke-width="1.2"/>
+    <text x="602.0" y="703.12" font-size="18" font-weight="600" text-anchor="middle" >Numerical forecast</text>
+    <path d="M 218 722 L 218 746" fill="none" stroke="#42484e" stroke-width="1.7" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="46" y="747" width="344" height="48" rx="3" fill="#ffffff" stroke="#42484e" stroke-width="1.2"/>
+    <text x="218.0" y="777.12" font-size="18" font-weight="400" text-anchor="middle" >Semantic verification</text>
+    <path d="M 218 795 L 218 819" fill="none" stroke="#42484e" stroke-width="1.7" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="46" y="820" width="344" height="48" rx="3" fill="#f5f6f7" stroke="#42484e" stroke-width="1.2"/>
+    <text x="218.0" y="849.44" font-size="16" font-weight="600" text-anchor="middle" >Certificate for supported fragments</text>
+  </g>
+</svg>
